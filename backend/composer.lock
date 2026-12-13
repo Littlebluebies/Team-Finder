@@ -1790,16 +1790,16 @@
         },
         {
             "name": "yiisoft/yii2-symfonymailer",
-            "version": "2.0.0",
+            "version": "2.0.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/yiisoft/yii2-symfonymailer.git",
-                "reference": "0941beb44ee05040b30bbebf4ca2eb63bf1415cd"
+                "reference": "82f5902551a160633c4734b5096977ce76a809d9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/yiisoft/yii2-symfonymailer/zipball/0941beb44ee05040b30bbebf4ca2eb63bf1415cd",
-                "reference": "0941beb44ee05040b30bbebf4ca2eb63bf1415cd",
+                "url": "https://api.github.com/repos/yiisoft/yii2-symfonymailer/zipball/82f5902551a160633c4734b5096977ce76a809d9",
+                "reference": "82f5902551a160633c4734b5096977ce76a809d9",
                 "shasum": ""
             },
             "require": {
@@ -1861,7 +1861,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2021-12-30T10:09:38+00:00"
+            "time": "2022-09-04T10:48:21+00:00",
+            "published-time": "2022-09-04T10:48:33+00:00"
         }
     ],
     "packages-dev": [],
@@ -1874,5 +1875,5 @@
         "php": ">=8.2"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
