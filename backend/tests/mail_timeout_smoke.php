@@ -24,7 +24,8 @@ $before = ini_get('default_socket_timeout');
 $start = microtime(true);
 $failed = false;
 try {
-    app\services\NotificationService::sendWithTimeout($message, 2);
+    // The mailer logs the transport error and returns false.
+    $failed = !app\services\NotificationService::sendWithTimeout($message, 2);
 } catch (\Throwable $exception) {
     $failed = true;
 }
