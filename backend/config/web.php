@@ -27,6 +27,8 @@ if (getenv('LOG_TO_STDERR')) {
 
 return [
     'id' => 'team-finder-api',
+    // Without this the log component is never created and every Yii::error() is dropped.
+    'bootstrap' => ['log'],
     'basePath' => dirname(__DIR__),
     'timeZone' => 'Asia/Bangkok',
     'components' => [

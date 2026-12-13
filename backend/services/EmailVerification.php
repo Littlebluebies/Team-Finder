@@ -7,7 +7,7 @@ use Yii;
 use yii\web\BadRequestHttpException;
 use yii\web\ConflictHttpException;
 use yii\web\ForbiddenHttpException;
-use yii\web\ServiceUnavailableHttpException;
+use yii\web\HttpException;
 use yii\web\TooManyRequestsHttpException;
 
 class EmailVerification
@@ -47,7 +47,8 @@ class EmailVerification
             return;
         }
         if (($config['mail']['dsn'] ?? '') === '') {
-            throw new ServiceUnavailableHttpException('Email sending is not configured.');
+            // Yii has no 503 exception class of its own.
+            throw new HttpException(503, 'Email sending is not configured.');
         }
 
         try {
@@ -64,7 +65,7 @@ class EmailVerification
             // Let the user retry right away instead of waiting out the resend timer.
             $user->email_code_sent_at = null;
             $user->save(false, ['email_code_sent_at']);
-            throw new ServiceUnavailableHttpException('Could not send the code. Try again later.');
+            throw new HttpException(503, 'Could not send the code. Try again later.');
         }
     }
 
