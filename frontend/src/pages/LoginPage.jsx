@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { login } from '../api/auth'
 import { ApiError, getFieldErrors } from '../api/client'
 import AuthLinks from '../components/AuthLinks'
@@ -10,6 +10,7 @@ export default function LoginPage({ onAuth }) {
   const [message, setMessage] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const navigate = useNavigate()
+  const notice = useLocation().state?.notice
 
   function update(event) {
     setForm((current) => ({ ...current, [event.target.name]: event.target.value }))
@@ -44,6 +45,7 @@ export default function LoginPage({ onAuth }) {
         </div>
         <h1>เข้าสู่ระบบ</h1>
         <p>กลับไปหาทีมที่ใช่สำหรับโปรเจกต์ของคุณ</p>
+        {notice && !message && <div className="alert alert-success" role="status">{notice}</div>}
         {message && <div className="alert" role="alert">{message}</div>}
         <form onSubmit={submit}>
           <label className="field">
@@ -76,6 +78,7 @@ export default function LoginPage({ onAuth }) {
             />
             {fieldErrors.password && <small id="password-error" className="field-error">{fieldErrors.password}</small>}
           </label>
+          <p className="auth-link"><Link to="/forgot-password">ลืมรหัสผ่าน?</Link></p>
           <button className="button" type="submit" disabled={submitting}>
             {submitting ? 'กำลังเข้าสู่ระบบ…' : 'เข้าสู่ระบบ'}
           </button>

@@ -3,9 +3,12 @@
 // The API rate limiter counts in the file cache shared with the running server.
 // Start every smoke file from empty buckets so the files can run back to back.
 // ponytail: wipes all of runtime/cache; it only holds rate-limit counters today.
-foreach (glob(dirname(__DIR__) . '/runtime/cache/*/*.bin') ?: [] as $cacheFile) {
-    @unlink($cacheFile);
+function resetRateLimits() {
+    foreach (glob(dirname(__DIR__) . '/runtime/cache/*/*.bin') ?: [] as $cacheFile) {
+        @unlink($cacheFile);
+    }
 }
+resetRateLimits();
 
 function request($method, $url, $body = null, $token = null) {
     $headers = "Accept: application/json\r\n";

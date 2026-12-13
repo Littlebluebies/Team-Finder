@@ -40,32 +40,18 @@ class EmailVerification
         $user->email_code_attempts = 0;
         $user->save(false, ['email_code_hash', 'email_code_expires_at', 'email_code_sent_at', 'email_code_attempts']);
 
-        $config = Yii::$app->params['notifications'] ?? [];
-        if (!empty($config['dry_run'])) {
-            // Dev only: there is no mail server, so the code goes to runtime/logs/app.log.
-            Yii::info("Email code for user {$user->id}: {$code}", 'email-verification');
-            return;
-        }
-        if (($config['mail']['dsn'] ?? '') === '') {
-            // Yii has no 503 exception class of its own.
-            throw new HttpException(503, 'Email sending is not configured.');
-        }
-
         try {
-            $sent = NotificationService::sendWithTimeout(Yii::$app->mailer->compose()
-                ->setFrom([$config['mail']['from'] => $config['mail']['from_name']])
-                ->setTo($user->email)
-                ->setSubject("รหัสยืนยันอีเมล Team Finder: {$code}")
-                ->setTextBody("รหัสยืนยันอีเมลของคุณคือ {$code}\nรหัสใช้ได้ 15 นาที ถ้าคุณไม่ได้สมัคร Team Finder ไม่ต้องทำอะไร"));
-        } catch (\Throwable $exception) {
-            Yii::error('Email code send failed: ' . $exception->getMessage(), 'email-verification');
-            $sent = false;
-        }
-        if (!$sent) {
+            CodeMailer::send(
+                $user->email,
+                "รหัสยืนยันอีเมล Team Finder: {$code}",
+                "รหัสยืนยันอีเมลของคุณคือ {$code}\nรหัสใช้ได้ 15 นาที ถ้าคุณไม่ได้สมัคร Team Finder ไม่ต้องทำอะไร",
+                "Email code for user {$user->id}: {$code}"
+            );
+        } catch (HttpException $exception) {
             // Let the user retry right away instead of waiting out the resend timer.
             $user->email_code_sent_at = null;
             $user->save(false, ['email_code_sent_at']);
-            throw new HttpException(503, 'Could not send the code. Try again later.');
+            throw $exception;
         }
     }
 

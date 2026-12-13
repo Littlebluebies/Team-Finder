@@ -17,6 +17,8 @@ Source of truth สำหรับ API ที่ implement แล้ว หา�
 | --- | --- | --- |
 | POST | `/api/auth/register` | ไม่ต้อง |
 | POST | `/api/auth/login` | ไม่ต้อง |
+| POST | `/api/auth/password/forgot` | ไม่ต้อง |
+| POST | `/api/auth/password/reset` | ไม่ต้อง |
 | GET | `/api/skills` | ไม่ต้อง |
 | GET | `/api/faculties` | ไม่ต้อง |
 | POST | `/api/posts` | ต้อง (Bearer token) |
@@ -569,7 +571,7 @@ response เป็น user object รูปแบบเดียวกับข�
 
 ### `POST /api/me/email/code`
 
-สร้างรหัส 6 หลัก อายุ 15 นาที เก็บเฉพาะ SHA-256 แล้วส่งทางอีเมล (`dry_run` = ไม่ส่ง แต่เขียนรหัสลง `runtime/logs/app.log` สำหรับ dev)
+สร้างรหัส 6 หลัก อายุ 15 นาที เก็บเฉพาะ SHA-256 แล้วส่งทางอีเมล (`dry_run` = ไม่ส่ง แต่เขียนรหัสลง `runtime/logs/app.log` เป็นบรรทัด `dry_run: Email code for user …` สำหรับ dev)
 
 - `200 OK` — `{ "sent": true, "resend_after": 60 }`
 - `409 Conflict` — ยืนยันแล้ว
@@ -582,6 +584,27 @@ Body: `{ "code": "123456" }`
 
 - `200 OK` — user object (`email_verified: true`); เรียกซ้ำหลังยืนยันแล้วก็ได้ 200
 - `400 Bad Request` — รหัสผิด, หมดอายุ, หรือผิดครบ 5 ครั้ง (ต้องขอรหัสใหม่)
+
+## 19. ลืมรหัสผ่าน
+
+กฎเดียวกับ email verification: รหัส 6 หลัก อายุ 15 นาที เก็บเฉพาะ SHA-256, ขอใหม่ได้ทุก 60 วินาที, ผิดได้ 5 ครั้ง; ทั้งสอง endpoint อยู่ใน rate limit กลุ่ม auth (5 ครั้ง/นาที/IP)
+
+### `POST /api/auth/password/forgot`
+
+Body: `{ "email": "somchai@example.com" }`
+
+- `200 OK` — `{ "sent": true, "resend_after": 60 }` **เสมอ** ไม่ว่าอีเมลจะมีบัญชีหรือไม่ และขอซ้ำภายใน 60 วินาทีก็ตอบเหมือนเดิม (ไม่สร้างรหัสใหม่) — กันการใช้ endpoint นี้เช็กว่าใครมีบัญชี
+- `422` — ไม่ส่ง `email` หรือรูปแบบไม่ใช่อีเมล
+- `503` — บัญชีมีอยู่จริงแต่ส่งอีเมลไม่สำเร็จ (ขอใหม่ได้ทันที)
+- `dry_run`: รหัสอยู่ใน `runtime/logs/app.log` บรรทัด `dry_run: Reset code for user …`
+
+### `POST /api/auth/password/reset`
+
+Body: `{ "email": "somchai@example.com", "code": "123456", "password": "new-password" }`
+
+- `200 OK` — `{ "reset": true }`; ตั้งรหัสผ่านใหม่, revoke token เดิม (ทุก session ต้อง login ใหม่) และถือว่ายืนยันอีเมลแล้ว (`email_verified: true`)
+- `400 Bad Request` — รหัสผิด, หมดอายุ, ใช้ไปแล้ว, ผิดครบ 5 ครั้ง หรืออีเมลไม่มีบัญชี (ข้อความเดียวกันทุกกรณี: `The code is incorrect or has expired. Request a new one.`)
+- `422` — ขาดฟิลด์, `code` ไม่ใช่ตัวเลข 6 หลัก, `password` สั้นกว่า 8 หรือยาวกว่า 72 ตัวอักษร
 
 ## Error formats และ status codes
 

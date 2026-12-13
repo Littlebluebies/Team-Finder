@@ -12,13 +12,15 @@ if ($notifications['mail']['dsn'] !== '') {
 }
 
 $logTargets = [
-    ['class' => yii\log\FileTarget::class, 'levels' => ['error', 'warning']],
+    // 4xx are the client's mistake (bad code, expired token): not worth an error line.
+    ['class' => yii\log\FileTarget::class, 'levels' => ['error', 'warning'], 'except' => ['yii\web\HttpException:4*']],
 ];
 if (getenv('LOG_TO_STDERR')) {
     // Docker/Railway only shows stdout/stderr, not runtime/logs/app.log.
     $logTargets[] = [
         'class' => yii\log\FileTarget::class,
         'levels' => ['error', 'warning'],
+        'except' => ['yii\web\HttpException:4*'],
         'logFile' => '/proc/self/fd/2',
         'enableRotation' => false,
         'logVars' => [],
@@ -57,6 +59,8 @@ return [
                 'POST api/auth/register' => 'auth/register',
                 'POST api/auth/login' => 'auth/login',
                 'POST api/auth/logout' => 'auth/logout',
+                'POST api/auth/password/forgot' => 'auth/forgot-password',
+                'POST api/auth/password/reset' => 'auth/reset-password',
                 'GET api/skills' => 'skill/index',
                 'GET api/faculties' => 'faculty/index',
                 'POST api/posts' => 'post/create',
@@ -87,7 +91,7 @@ return [
             'window' => 60,
             'auth' => 5,
             'default' => 120,
-            'auth_routes' => ['auth/login', 'auth/register', 'line/authorize-url', 'line/link'],
+            'auth_routes' => ['auth/login', 'auth/register', 'auth/forgot-password', 'auth/reset-password', 'line/authorize-url', 'line/link'],
         ],
     ],
     'on beforeAction' => static function ($event) {

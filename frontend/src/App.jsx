@@ -14,6 +14,7 @@ import NotificationBadge from './components/NotificationBadge'
 import NotificationsPage from './pages/NotificationsPage'
 import LineCallbackPage from './pages/LineCallbackPage'
 import VerifyEmailPage from './pages/VerifyEmailPage'
+import ForgotPasswordPage from './pages/ForgotPasswordPage'
 
 export default function App() {
   const [token, setToken] = useState(getToken)
@@ -82,6 +83,7 @@ export default function App() {
         <Route path="/verify-email" element={token ? <VerifyEmailPage user={user} onVerified={setUser} /> : <Navigate to="/login" replace />} />
         <Route path="/line/callback" element={token ? <LineCallbackPage /> : <Navigate to="/login" replace />} />
         <Route path="/login" element={token ? <Navigate to="/" replace /> : <LoginPage onAuth={handleAuth} />} />
+        <Route path="/forgot-password" element={token ? <Navigate to="/" replace /> : <ForgotPasswordPage />} />
         <Route path="/register" element={token ? <Navigate to="/" replace /> : <RegisterPage onAuth={handleAuth} />} />
         <Route path="*" element={<Navigate to={token ? '/' : '/login'} replace />} />
       </Routes>

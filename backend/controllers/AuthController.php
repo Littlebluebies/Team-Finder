@@ -5,8 +5,11 @@ namespace app\controllers;
 use Yii;
 use app\models\User;
 use app\services\EmailVerification;
+use app\services\PasswordReset;
 use app\models\LoginForm;
 use app\models\RegisterForm;
+use app\models\ResetPasswordForm;
+use yii\base\DynamicModel;
 use yii\filters\auth\HttpBearerAuth;
 use yii\filters\VerbFilter;
 use yii\rest\Controller;
@@ -29,6 +32,8 @@ class AuthController extends Controller
                     'register' => ['POST'],
                     'login' => ['POST'],
                     'logout' => ['POST'],
+                    'forgot-password' => ['POST'],
+                    'reset-password' => ['POST'],
                 ],
             ],
         ]);
@@ -80,5 +85,35 @@ class AuthController extends Controller
         $user->save(false, ['access_token_hash', 'access_token_expires_at']);
 
         return ['logged_out' => true];
+    }
+
+    public function actionForgotPassword()
+    {
+        $form = DynamicModel::validateData(
+            ['email' => Yii::$app->request->getBodyParam('email')],
+            [
+                ['email', 'filter', 'filter' => static fn($value) => is_string($value) ? mb_strtolower(trim($value)) : $value],
+                ['email', 'required'],
+                ['email', 'email'],
+            ]
+        );
+        if ($form->hasErrors()) {
+            return $form;
+        }
+
+        PasswordReset::sendCode($form->email);
+        return ['sent' => true, 'resend_after' => EmailVerification::RESEND_AFTER];
+    }
+
+    public function actionResetPassword()
+    {
+        $form = new ResetPasswordForm();
+        $form->load(Yii::$app->request->getBodyParams(), '');
+        if (!$form->validate()) {
+            return $form;
+        }
+
+        PasswordReset::reset($form->email, $form->code, $form->password);
+        return ['reset' => true];
     }
 }
