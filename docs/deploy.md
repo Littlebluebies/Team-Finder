@@ -35,6 +35,7 @@ Frontend กับ API อยู่ origin เดียวกัน จึงไ
    - `LINE_CHANNEL_ID` / `LINE_CHANNEL_SECRET`: channel แบบ **LINE Login** → Basic settings
    - `LINE_ACCESS_TOKEN`: channel แบบ **Messaging API** ของ OA → Messaging API → Channel access token (long-lived) → Issue
    - **อีเมล (รหัสยืนยัน + แจ้งเตือน):** plan Free/Trial/Hobby ปิด SMTP ทุก port จึงใช้ Brevo ผ่าน HTTPS API (ฟรี 300 ฉบับ/วัน): `MAIL_DSN=brevo+api://API_KEY@default` และ `MAIL_FROM` = อีเมลผู้ส่งที่ยืนยันใน Brevo แล้ว (package `symfony/brevo-mailer` อยู่ใน `composer.json`). ห้ามใช้ `smtp://` — จะรอ connect 5 วินาทีแล้วล้มทุกครั้ง
+   - **Brevo → Settings → Security → Authorized IPs → "Deactivate for API keys"** — Railway ไม่มี IP ขาออกคงที่ ถ้าเปิดการบล็อก IP ไว้ Brevo จะปฏิเสธทุกครั้ง (ส่งอีเมล "Verify a new IP" มาแทน) และหน้าเว็บขึ้น "ส่งอีเมลไม่สำเร็จ"; อย่า authorize IP ทีละตัวเพราะ IP เปลี่ยนทุก deploy
    - **ไม่มี `MAIL_DSN` = ไม่มีใครยืนยันอีเมลได้ = โพสต์/สมัครไม่ได้ทั้งระบบ** — deploy ฟีเจอร์ยืนยันอีเมลพร้อมตั้ง `MAIL_DSN` เท่านั้น
    - ไม่ได้ใส่ตัวไหน = ใช้ค่า default; LINE ไม่ครบ ปุ่มเชื่อม LINE จะตอบ 503 "LINE login is not configured."
 5. กด **Deploy** — entrypoint จะ migrate schema ให้เอง (log ต้องมี `Migrated up successfully` และ `fpm is running`)
@@ -47,6 +48,7 @@ Frontend กับ API อยู่ origin เดียวกัน จึงไ
 หมายเหตุ:
 
 - secrets ใส่เฉพาะใน Railway Variables — ห้าม commit ทุกกรณี
+- error/warning ของ PHP ขึ้นใน **Deploy Logs** (image ตั้ง `LOG_TO_STDERR=1`) เป็นบรรทัดที่มี `[error]` — ดูตรงนี้ก่อนเมื่อ API ตอบ 500/503
 - `db.php`/`notifications.php` ใช้ลำดับ default < env < ไฟล์ local (`*-local.php`) — dev ที่มีไฟล์ local ทำงานเหมือนเดิม; env ที่ว่างหรือไม่ได้ตั้งไม่ทับ default
 - ลบ service หรือ volume ของ Railway = ข้อมูล MySQL หาย — สำรองก่อน (`mysqldump` ผ่าน `railway run`)
 

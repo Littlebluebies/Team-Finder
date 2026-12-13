@@ -115,7 +115,7 @@ Endpoint ที่ระบุว่า "ต้อง" ล็อกอินต�
 
 ### Errors
 
-- `422` — validation ไม่ผ่าน, email ซ้ำ, `skill_ids` ว่าง/ซ้ำ/ไม่ใช่จำนวนเต็มบวก/ไม่มีในฐานข้อมูล (reason phrase ที่ Yii2 ส่งจริงคือ `Data Validation Failed.`)
+- `422` — validation ไม่ผ่าน, email ซ้ำ, `line_id` ซ้ำกับบัญชีอื่น (ไม่สนตัวพิมพ์เล็ก/ใหญ่; message `LINE ID นี้มีบัญชีอื่นใช้อยู่แล้ว`), `skill_ids` ว่าง/ซ้ำ/ไม่ใช่จำนวนเต็มบวก/ไม่มีในฐานข้อมูล (reason phrase ที่ Yii2 ส่งจริงคือ `Data Validation Failed.`)
 - `400 Bad Request` — JSON parse ไม่ได้
 
 ตัวอย่าง `422` จริงจากการส่ง email ไม่ถูกต้องและ `skill_ids` ที่ไม่มีอยู่ในฐานข้อมูล (array ของ `{field, message}`):
@@ -515,7 +515,7 @@ response เป็น user object รูปแบบเดียวกับข�
 ### Errors
 
 - `401` — ขาด header, token ผิด หรือ token หมดอายุ
-- `422` — validation ไม่ผ่าน (array ของ `{field, message}`)
+- `422` — validation ไม่ผ่าน (array ของ `{field, message}`) รวมถึง `line_id` ที่บัญชีอื่นใช้อยู่แล้ว (ส่ง `line_id` เดิมของตัวเองได้ตามปกติ)
 - `400 Bad Request` — JSON parse ไม่ได้
 
 ## 13. `GET /api/me/posts`
