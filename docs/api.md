@@ -126,12 +126,12 @@ Endpoint ที่ระบุว่า "ต้อง" ล็อกอินต�
 
 ```json
 [
-  { "field": "email", "message": "Email is not a valid email address." },
-  { "field": "skill_ids", "message": "One or more skills do not exist." }
+  { "field": "email", "message": "รูปแบบอีเมลไม่ถูกต้อง" },
+  { "field": "skill_ids", "message": "มีทักษะที่ไม่อยู่ในรายการ" }
 ]
 ```
 
-ข้อความ error เป็นภาษาอังกฤษตาม Yii2 และลำดับของรายการไม่ใช่ส่วนหนึ่งของ contract
+ข้อความ error ของ `422` เป็นภาษาไทย (แอปตั้ง `language` = `th`: คำแปลของ Yii2 + `backend/messages/th/yii.php` ที่ปรับถ้อยคำที่เจอบ่อย และ `attributeLabels()` ภาษาไทยในแต่ละ form) พร้อมแสดงใต้ช่องได้ทันที; client ควรอิง `field` ไม่ใช่ข้อความ และลำดับของรายการไม่ใช่ส่วนหนึ่งของ contract — message ของ `401`/`403`/`404`/`409` ยังเป็นภาษาอังกฤษ (หน้าเว็บแปลงเองตาม status)
 
 ## 2. `POST /api/auth/login`
 

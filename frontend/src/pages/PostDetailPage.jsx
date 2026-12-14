@@ -92,7 +92,7 @@ export default function PostDetailPage() {
     } catch (error) {
       setFormError(error instanceof ApiError && error.status === 403
         ? 'ยืนยันอีเมลก่อนจึงจะสมัครได้ (ดูแถบด้านบน)'
-        : getFieldErrors(error).message || 'ส่งใบสมัครไม่สำเร็จ กรุณาลองใหม่')
+        : getFieldErrors(error).message || getFieldErrors(error).post_id || 'ส่งใบสมัครไม่สำเร็จ กรุณาลองใหม่')
     } finally {
       setSubmitting(false)
     }

@@ -29,11 +29,19 @@ if (getenv('LOG_TO_STDERR')) {
 
 return [
     'id' => 'team-finder-api',
+    // Validation messages in Thai: Yii's own translations plus messages/th/yii.php.
+    'language' => 'th',
     // Without this the log component is never created and every Yii::error() is dropped.
     'bootstrap' => ['log'],
     'basePath' => dirname(__DIR__),
     'timeZone' => 'Asia/Bangkok',
     'components' => [
+        'i18n' => [
+            'translations' => [
+                // messages/th/yii.php extends Yii's Thai file with friendlier wording.
+                'yii' => ['class' => yii\i18n\PhpMessageSource::class, 'sourceLanguage' => 'en-US', 'basePath' => '@app/messages'],
+            ],
+        ],
         'request' => [
             'enableCsrfCookie' => false,
             'parsers' => [

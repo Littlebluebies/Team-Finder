@@ -153,7 +153,7 @@ class PostController extends Controller
         $body = Yii::$app->request->getBodyParams();
         $status = is_array($body) && isset($body['status']) ? $body['status'] : null;
         if (!in_array($status, ['open', 'closed'], true)) {
-            $post->addError('status', 'Status must be open or closed.');
+            $post->addError('status', 'status ต้องเป็น open หรือ closed');
             return $post;
         }
 
@@ -166,7 +166,7 @@ class PostController extends Controller
             }
             if ($post->deadline < date('Y-m-d')) {
                 $transaction->rollBack();
-                $post->addError('deadline', 'The deadline has passed. Edit the post to set a new one first.');
+                $post->addError('deadline', 'เลยวันปิดรับแล้ว แก้ไขโพสต์เพื่อตั้งวันปิดรับใหม่ก่อน');
                 return $post;
             }
             $post->status = 'open';

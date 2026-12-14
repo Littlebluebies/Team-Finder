@@ -51,11 +51,11 @@ class ApplicationController extends Controller
         $application->message = is_array($body) && isset($body['message']) ? $body['message'] : null;
 
         if ((int)$post->owner_id === (int)$user->id) {
-            $application->addError('post_id', 'You cannot apply to your own post.');
+            $application->addError('post_id', 'สมัครโพสต์ของตัวเองไม่ได้');
             return $application;
         }
         if ($post->status !== 'open' || $post->deadline < date('Y-m-d')) {
-            $application->addError('post_id', 'This post is closed.');
+            $application->addError('post_id', 'โพสต์นี้ปิดรับสมัครแล้ว');
             return $application;
         }
         if (Application::find()->where(['post_id' => $post->id, 'user_id' => $user->id])->exists()) {
@@ -103,7 +103,7 @@ class ApplicationController extends Controller
         $body = Yii::$app->request->getBodyParams();
         $status = is_array($body) && isset($body['status']) ? $body['status'] : null;
         if (!in_array($status, ['accepted', 'rejected'], true)) {
-            $application->addError('status', 'Status must be accepted or rejected.');
+            $application->addError('status', 'status ต้องเป็น accepted หรือ rejected');
             return $application;
         }
 

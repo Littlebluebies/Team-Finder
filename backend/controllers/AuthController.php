@@ -89,14 +89,13 @@ class AuthController extends Controller
 
     public function actionForgotPassword()
     {
-        $form = DynamicModel::validateData(
-            ['email' => Yii::$app->request->getBodyParam('email')],
-            [
-                ['email', 'filter', 'filter' => static fn($value) => is_string($value) ? mb_strtolower(trim($value)) : $value],
-                ['email', 'required'],
-                ['email', 'email'],
-            ]
-        );
+        $form = new DynamicModel(['email' => Yii::$app->request->getBodyParam('email')]);
+        // Labels must be set before validate() so the messages use them.
+        $form->setAttributeLabels(['email' => 'อีเมล'])
+            ->addRule('email', 'filter', ['filter' => static fn($value) => is_string($value) ? mb_strtolower(trim($value)) : $value])
+            ->addRule('email', 'required')
+            ->addRule('email', 'email')
+            ->validate();
         if ($form->hasErrors()) {
             return $form;
         }

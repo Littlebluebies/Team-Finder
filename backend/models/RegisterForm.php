@@ -18,6 +18,20 @@ class RegisterForm extends Model
     public $line_id;
     public $skill_ids = [];
 
+    public function attributeLabels()
+    {
+        return [
+            'email' => 'อีเมล',
+            'password' => 'รหัสผ่าน',
+            'display_name' => 'ชื่อที่แสดง',
+            'faculty' => 'คณะ',
+            'major' => 'สาขา',
+            'year' => 'ชั้นปี',
+            'line_id' => 'LINE ID',
+            'skill_ids' => 'ทักษะ',
+        ];
+    }
+
     public function rules()
     {
         $trim = static fn($value) => is_string($value) ? trim($value) : $value;
@@ -34,7 +48,7 @@ class RegisterForm extends Model
             ['email', 'unique', 'targetClass' => User::class, 'targetAttribute' => 'email'],
             ['password', 'string', 'min' => 8, 'max' => 72],
             ['display_name', 'string', 'max' => 100],
-            ['faculty', 'in', 'range' => require Yii::getAlias('@app/config/faculties.php'), 'message' => 'Select a faculty from the list.'],
+            ['faculty', 'in', 'range' => require Yii::getAlias('@app/config/faculties.php'), 'message' => 'เลือกคณะจากรายการ'],
             ['major', 'string', 'max' => 150],
             // 5 = ปี 5 ขึ้นไป
             ['year', 'integer', 'min' => 1, 'max' => 5],

@@ -10,6 +10,14 @@ class LoginForm extends Model
     public $email;
     public $password;
 
+    public function attributeLabels()
+    {
+        return [
+            'email' => 'อีเมล',
+            'password' => 'รหัสผ่าน',
+        ];
+    }
+
     public function rules()
     {
         return [

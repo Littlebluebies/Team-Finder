@@ -18,6 +18,18 @@ class PostForm extends Model
     /** @var Application[] set by update() when shrinking slots filled the post */
     public $autoRejected = [];
 
+    public function attributeLabels()
+    {
+        return [
+            'title' => 'ชื่อโพสต์',
+            'description' => 'รายละเอียด',
+            'category' => 'ประเภท',
+            'slots' => 'จำนวนที่รับ',
+            'deadline' => 'วันปิดรับ',
+            'skill_ids' => 'ทักษะ',
+        ];
+    }
+
     public function rules()
     {
         return [
@@ -30,7 +42,7 @@ class PostForm extends Model
             ['deadline', 'date', 'format' => 'php:Y-m-d'],
             // Y-m-d strings compare correctly as strings.
             ['deadline', 'compare', 'compareValue' => date('Y-m-d'), 'operator' => '>=', 'type' => 'string',
-                'message' => 'Deadline cannot be in the past.'],
+                'message' => 'วันปิดรับต้องไม่ย้อนหลัง'],
             ['skill_ids', 'validateSkills', 'skipOnEmpty' => false],
         ];
     }
@@ -71,7 +83,7 @@ class PostForm extends Model
             $post = Post::findForUpdate($post->id);
             $accepted = $post->acceptedCount();
             if ((int)$this->slots < $accepted) {
-                $this->addError('slots', "Slots cannot be fewer than the {$accepted} people already accepted.");
+                $this->addError('slots', "จำนวนที่รับต้องไม่น้อยกว่า {$accepted} คนที่ตอบรับไปแล้ว");
                 $transaction->rollBack();
                 return null;
             }

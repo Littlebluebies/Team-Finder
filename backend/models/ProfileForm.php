@@ -19,6 +19,19 @@ class ProfileForm extends Model
     /** Set by update() so the LINE ID check skips the user's own row. */
     public $userId;
 
+    public function attributeLabels()
+    {
+        return [
+            'display_name' => 'ชื่อที่แสดง',
+            'faculty' => 'คณะ',
+            'major' => 'สาขา',
+            'year' => 'ชั้นปี',
+            'line_id' => 'LINE ID',
+            'skill_ids' => 'ทักษะ',
+            'bio' => 'แนะนำตัว',
+        ];
+    }
+
     public function rules()
     {
         $trim = static fn($value) => is_string($value) ? trim($value) : $value;
@@ -27,7 +40,7 @@ class ProfileForm extends Model
             [['display_name', 'faculty', 'major', 'line_id'], 'filter', 'filter' => $trim],
             [['display_name', 'faculty', 'major', 'year', 'line_id', 'skill_ids'], 'required'],
             ['display_name', 'string', 'max' => 100],
-            ['faculty', 'in', 'range' => require Yii::getAlias('@app/config/faculties.php'), 'message' => 'Select a faculty from the list.'],
+            ['faculty', 'in', 'range' => require Yii::getAlias('@app/config/faculties.php'), 'message' => 'เลือกคณะจากรายการ'],
             ['major', 'string', 'max' => 150],
             // 5 = ปี 5 ขึ้นไป
             ['year', 'integer', 'min' => 1, 'max' => 5],

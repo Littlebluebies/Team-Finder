@@ -10,6 +10,15 @@ class ResetPasswordForm extends Model
     public $code;
     public $password;
 
+    public function attributeLabels()
+    {
+        return [
+            'email' => 'อีเมล',
+            'code' => 'รหัส',
+            'password' => 'รหัสผ่านใหม่',
+        ];
+    }
+
     public function rules()
     {
         return [
@@ -17,7 +26,7 @@ class ResetPasswordForm extends Model
             ['code', 'filter', 'filter' => static fn($value) => is_string($value) ? trim($value) : $value],
             [['email', 'code', 'password'], 'required'],
             ['email', 'email'],
-            ['code', 'match', 'pattern' => '/^\d{6}$/', 'message' => 'The code is 6 digits.'],
+            ['code', 'match', 'pattern' => '/^\d{6}$/', 'message' => 'รหัสต้องเป็นตัวเลข 6 หลัก'],
             // Same limits as RegisterForm.
             ['password', 'string', 'min' => 8, 'max' => 72],
         ];

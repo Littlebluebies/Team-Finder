@@ -11,6 +11,13 @@ class Application extends ActiveRecord
         return 'application';
     }
 
+    public function attributeLabels()
+    {
+        return [
+            'message' => 'ข้อความถึงเจ้าของโพสต์',
+        ];
+    }
+
     public function rules()
     {
         return [
