@@ -1,26 +1,36 @@
-# Team Finder — Handoff (Day 1–5)
+# Team Finder — Handoff
 
-## อัปเดตหลัง Day 5 (2026-11-09 – 2026-12-01)
+## สถานะปัจจุบัน (อัปเดต 2026-12-14)
 
-ส่วนนี้แทนที่ข้อมูลที่ขัดกันด้านล่าง (ด้านล่างคือสถานะ ณ Day 5)
+ส่วนนี้คือความจริงล่าสุด ส่วน "สิ่งที่ใช้งานได้" ถึง "ไฟล์ที่เป็น local-only" ด้านล่างเป็นบันทึก ณ Day 5 (2026-11-09) เก็บไว้เป็นประวัติ ถ้าขัดกันให้เชื่อส่วนนี้และ `docs/api.md`
 
-- Notification: in-app (`/me/notifications` + badge), อีเมล และ LINE push สำหรับมีผู้สมัคร/ตอบรับ/ปฏิเสธ; เชื่อม LINE ผ่าน LINE Login; retry ด้วย `php yii notification/retry` (ข้ามแถวที่อายุไม่ถึง 2 นาที กันส่งซ้ำกับ request ต้นทาง) — spec/plan: `docs/superpowers/*/2026-11-09-notifications*`
-- Rate limit (auth 5/นาที, อื่น 120/นาที ต่อ IP) และ `POST /api/auth/logout` revoke token ฝั่ง server; API รวม 21 endpoint ใน `docs/api.md`
-- Deploy บน Railway แล้ว (branch `feat/deploy-railway`): `Dockerfile` + `docker/entrypoint.sh` (migrate, php-fpm, retry loop) + `docker/nginx.conf` (`YII_ENV=prod`, client IP จาก `X-Real-IP`) — ขั้นตอนและกับดักทั้งหมดอยู่ใน `docs/deploy.md`
-- ตรวจบน production แล้ว: สมัคร, โพสต์, สมัครเข้าโพสต์, เชื่อม LINE, LINE push ส่งครั้งเดียวพร้อมลิงก์ถูกต้อง
-- อีเมลบน Railway ใช้ไม่ได้ (plan ปิด SMTP) — ไม่ตั้ง `MAIL_DSN`; การส่งอีเมลมี timeout 5 วินาที จึงไม่ทำให้ request ค้าง
-- Smoke tests รันต่อกันได้ (`helpers.php` ล้างตัวนับ rate limit; `post_smoke` ไม่พังเพราะโพสต์จริงใน DB); เพิ่ม `config_env_smoke.php`, `mail_timeout_smoke.php`
-- ข้อจำกัดเดิมที่แก้แล้ว: logout ไม่ revoke token, ไม่มีแจ้งเตือน, ไม่มี rate limit, ยังไม่ deploy
-- โปรไฟล์ มทร.ธัญบุรี: คณะเลือกจาก 12 คณะ (`backend/config/faculties.php`, `GET /api/faculties`), สาขาพิมพ์เองพร้อมคำแนะนำ, ชั้นปี 1–5 (5 = ปี 5 ขึ้นไป); เจ้าของโพสต์เห็นคณะ/สาขา/ชั้นปีของผู้สมัคร
-- กฎใบสมัคร: ตอบรับเกิน `slots` ไม่ได้ (409, lock แถว post); ครบ `slots` แล้วใบสมัคร pending ที่เหลือถูก reject อัตโนมัติ
-- Validation: รายละเอียดโพสต์ ≤ 5000, ข้อความใบสมัคร ≤ 1000, เดดไลน์ห้ามย้อนหลัง; test ใช้ `futureDate()` แทนวันที่ตายตัว
-- topbar โหลดชื่อผู้ใช้จาก `/api/me` หลัง reload แล้ว
-- Feed แบ่งหน้า (`?page=`, หน้าละ 20, ปุ่ม "โหลดเพิ่ม"); skills/accepted/pending ใช้ eager loading ไม่มี N+1 (`feed_queries_smoke.php`)
-- ยืนยันอีเมลด้วยรหัส 6 หลัก (`services/EmailVerification.php`, `POST /api/me/email/code|verify`, หน้า `/verify-email`): ยังไม่ยืนยัน = ดูได้แต่โพสต์/สมัครไม่ได้ (403); บัญชีเดิมต้องยืนยันด้วย; ส่งผ่าน Brevo HTTPS API (`MAIL_DSN=brevo+api://...`)
-- ยังเหลือ: แก้ไข/ลบโพสต์, ทดสอบกับผู้ใช้จริง 3–5 คน
+- **Production:** Railway (Docker container เดียว: nginx + php-fpm + frontend build) deploy อัตโนมัติจาก `main`; entrypoint รัน migration, php-fpm และ retry loop ของการแจ้งเตือน — ขั้นตอนและกับดักทั้งหมดใน `docs/deploy.md`
+- **API:** 27 endpoint ใน `docs/api.md` (strict parsing)
+- **บัญชี:** คณะเลือกจาก 12 คณะ มทร.ธัญบุรี, สาขาพิมพ์เองพร้อมคำแนะนำ, ชั้นปี 1–5 (5 = ปี 5 ขึ้นไป), LINE ID ห้ามซ้ำกับบัญชีอื่น (ไม่สนตัวพิมพ์)
+- **อีเมล:** ส่งผ่าน Brevo HTTPS API (`MAIL_DSN=brevo+api://…`) เพราะ Railway plan ฟรี/Hobby ปิด SMTP; ต้องปิด "Blocking unauthorized IP addresses" ของ API keys ใน Brevo
+  - ยืนยันอีเมลด้วยรหัส 6 หลัก — ยังไม่ยืนยัน = ดูได้แต่โพสต์/สมัครไม่ได้ (403)
+  - ลืมรหัสผ่านด้วยรหัส 6 หลัก — ตั้งใหม่แล้ว revoke token ทุก session และถือว่ายืนยันอีเมลแล้ว
+  - ส่งไม่สำเร็จตอบ 503 (ขอใหม่ได้ทันที); `dry_run` เขียนรหัสลง `runtime/logs/app.log` บรรทัด `dry_run: …`
+- **โพสต์:** สร้าง/แก้ไขทุกช่อง/ลบ (เฉพาะเมื่อยังไม่มีใครถูกตอบรับ), ปิดและเปิดรับใหม่ (ถ้ายังไม่เต็มและยังไม่เลยเดดไลน์), feed แบ่งหน้า 20 ต่อหน้าและไม่มี N+1
+- **ใบสมัคร:** ตอบรับเกิน `slots` ไม่ได้ (lock แถว post); ครบแล้วปิดโพสต์และปฏิเสธที่ค้างอัตโนมัติ; เปลี่ยนใจจาก rejected → accepted ได้ถ้ายังมีที่; accepted เปลี่ยนไม่ได้; ผู้ถูกปฏิเสธสมัครซ้ำไม่ได้
+- **ทักษะ:** 57 รายการใน 9 กลุ่ม (id 1–6 เดิมคงไว้); ตัวเลือกทักษะพับเป็นกลุ่ม ค้นหาได้ และแสดงที่เลือกไว้ด้านบน
+- **แจ้งเตือน:** in-app + อีเมล + LINE push สำหรับมีผู้สมัคร/ตอบรับ/ปฏิเสธ
+- **ภาษา:** แอปตั้ง `language = th`; ข้อความ validation (422) เป็นไทยทั้งหมด
+- **Log:** `bootstrap => ['log']` เปิดแล้ว; error/warning ขึ้นใน Railway Deploy Logs (`LOG_TO_STDERR=1`) โดยไม่เก็บ 4xx
+- **Security:** rate limit (auth 5/นาที, อื่น 120/นาที ต่อ IP จาก `X-Real-IP`), logout revoke token, LINE ID เห็นเฉพาะใบสมัคร accepted
 
-วันที่ตรวจ: 2026-11-08  
-ขอบเขต: เฉพาะสิ่งที่ implement และตรวจแล้วจริงถึง Day 5
+### Tests
+
+15 ไฟล์ใน `backend/tests/*_smoke.php` — ต้องเปิด MySQL, `php yii serve --port=8080` และตั้ง `dry_run => true` ใน `config/notifications-local.php`:
+
+```powershell
+cd backend
+php yii migrate --interactive=0
+Get-ChildItem tests\*_smoke.php | ForEach-Object { php $_.FullName }
+cd ..\frontend
+npm run lint
+npm run build
+```
 
 ## สิ่งที่ใช้งานได้
 
@@ -286,46 +296,24 @@ Day 5 รัน browser flow จริงครบวงจรบน Chromium �
 
 ## ข้อจำกัดที่รู้อยู่
 
-- `/api/me` มีแล้ว แต่ frontend ยังไม่เรียกตอนเริ่มแอป; หลัง reload topbar ยังไม่แสดงชื่อจนกว่าจะเปิดหน้า `/me`
-- Token เก็บใน `localStorage`; ถ้า token หมดอายุระหว่างใช้งาน จะรู้เมื่อมี request ที่ใช้ token
-- Logout ไม่ revoke token ฝั่ง server; token เดิมยังใช้ได้จนหมดอายุ 7 วัน
-- ใบสมัครที่ rejected ไม่สามารถสมัครโพสต์เดิมซ้ำได้เพราะ unique constraint; ยังไม่มี flow ให้ owner เปลี่ยนคำตัดสิน
-- ยังไม่มีการแจ้งเตือนเมื่อมีผู้สมัครหรือเมื่อใบสมัครถูกตอบรับ
-- Feed มี filter `skill/category/q` และ `include_closed` แล้ว แต่ยังไม่มี pagination
-- ยังไม่มีแก้ไข/ลบโพสต์; การปิดโพสต์ทำได้อย่างเดียว
-- อ่าน feed/detail ต้องมี token; ยังไม่มี public read
-- ไม่มี rate limit, lockout, email verification, password reset
-- Validation message จาก backend เป็นภาษาอังกฤษและแสดงใต้ช่องตามที่ส่งมา; ข้อความระดับฟอร์มเป็นภาษาไทย
-- ไม่มี CORS; development ใช้ Vite proxy และ production ใช้ Nginx origin เดียวกันตาม `docs/deploy.md`
-- `YII_ENV`/`YII_DEBUG` อ่านจาก environment/FastCGI แล้ว ค่าเริ่มต้น development คือ `dev` + debug เปิด; production config ตั้ง `prod` + debug ปิด
-- ยังไม่ได้ deploy บน server/domain จริง; มีเพียง config ตัวอย่างและคู่มือที่ยังไม่ผ่านการรันจริง (เครื่อง dev ไม่มี Nginx จึงยังไม่ได้รัน `nginx -t`)
+- Token เก็บใน `localStorage`; รู้ว่าหมดอายุเมื่อมี request ที่ใช้ token
+- อ่าน feed/detail ต้องล็อกอิน ยังไม่มี public read
+- ไม่มี backup ฐานข้อมูลอัตโนมัติ (Railway volume backup ต้องใช้ plan Pro) — ลบ service/volume = ข้อมูลหาย
+- โดเมน `*.up.railway.app` ถูก Chrome Safe Browsing เตือน "Dangerous" บางครั้ง; แก้ได้ด้วยโดเมนของตัวเอง
+- ลบโพสต์: ใบสมัครที่ค้างได้แจ้งเตือนทางอีเมล/LINE ก่อน แต่การแจ้งเตือนในแอปหายไปพร้อมโพสต์ และลิงก์ในแจ้งเตือนเดิมจะเปิดไม่เจอ
+- Rate limit ใช้ file cache — ใช้ได้กับ container เดียวเท่านั้น
+- message ของ 401/403/404/409 จาก API ยังเป็นภาษาอังกฤษ (หน้าเว็บแปลงเป็นไทยตาม status)
 - ยังไม่ได้ทดสอบกับผู้ใช้จริง 3–5 คน
-- `enableStrictParsing` เปิดแล้ว: เฉพาะ path ใน `docs/api.md` เท่านั้น; bare controller path คืน 404
-- Response เป็น JSON ตาม contract เมื่อ client ส่ง `Accept: application/json`; Yii ยัง negotiate เป็น XML สำหรับ `Accept: application/xml` หรือ Accept แบบ browser ซึ่ง XML ไม่อยู่ใน contract
-- MariaDB session timezone เป็น `SYSTEM`; แอปใช้ `Asia/Bangkok` และเวลาที่ตรวจตรงกัน แต่ `created_at` มาจาก DB `CURRENT_TIMESTAMP` จึงควรระวังถ้าย้ายเครื่อง/ตั้ง DB timezone ต่าง
-- `frontend/README.md` ยังเป็น template ของ Vite; ใช้ `README.md` ที่ root เป็นหลัก
-- ไฟล์ template ที่ยังไม่ใช้ (`src/assets/hero.png`, `react.svg`, `vite.svg`, `public/icons.svg`) ยังอยู่
-- มี demo user `demo@teamfinder.local` ใน local DB สำหรับลองใช้งาน (ไม่ใช่ seed ใน migration และไม่ควรใช้ใน production)
-
-## สิ่งที่อยู่นอกรอบ Day 5
-
-- Deploy จริงบน server/domain (ต้องมี server, domain และ credential จากผู้ใช้)
-- ทดสอบกับผู้ใช้จริง 3–5 คน
-- Notification, chat, admin, profile image
-- Rate limit, lockout, email verification, password reset
 
 ## งานถัดไป
 
-1. Deploy ตาม `docs/deploy.md` บน server จริง แล้วรัน smoke test และ browser flow ซ้ำบน HTTPS
-2. ลบ demo user ออกจาก production และตั้ง backup ฐานข้อมูลรายวัน
-3. ทดสอบกับผู้ใช้จริง 3–5 คน เก็บปัญหา UI/UX แล้วแก้รอบถัดไป
-4. ถ้าเปิดสาธารณะ ควรเพิ่ม rate limit และ email verification ก่อน
+1. ทดสอบกับผู้ใช้จริง 3–5 คน เก็บปัญหา UI/UX แล้วแก้รอบถัดไป
+2. Backup ฐานข้อมูล (ฟรี: GitHub Actions รัน `mysqldump` รายวันแบบเข้ารหัส) ก่อนเปิดให้คนจำนวนมากใช้
+3. พิจารณาโดเมนของตัวเอง
 
 ## สถานะ Git
 
-- Repository: `https://github.com/Littlebluebies/team-finder.git`
-- Branch หลัก: `main`
-- Day 4 commit: `9a761bd` (`feat: Day 4 feed filters, profile and my posts/applications`) push แล้ว
-- Day 5 ยังไม่ commit
-- ดู commit hash ล่าสุดได้จาก `git log --oneline -1` หรือหน้า repository
-- การกระทำกับ Git ทุกชนิดหลังจากนี้ต้องได้รับการยืนยันใหม่จากผู้ใช้ก่อน
+- Repository: `https://github.com/Littlebluebies/team-finder.git` (mirror: GitLab)
+- Branch หลัก: `main` — Railway deploy จาก `main`
+- commit ล่าสุด: `git log --oneline -1`
+- commit ในชื่อ Thanakorn Pengklin; การกระทำกับ Git ทุกชนิดต้องได้รับการยืนยันจากผู้ใช้ก่อน (ดู `AGENTS.md`)

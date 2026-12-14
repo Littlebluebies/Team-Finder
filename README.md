@@ -12,11 +12,13 @@ Team Finder คือเว็บหาทีมและสมาชิกโ�
 
 สิ่งที่ส่งมอบ:
 
-- MySQL schema 6 ตาราง (`user`, `skill`, `user_skill`, `post`, `post_skill`, `application`) พร้อม seed ทักษะ 6 รายการ
+- MySQL schema 6 ตาราง (`user`, `skill`, `user_skill`, `post`, `post_skill`, `application`) พร้อมทักษะ 57 รายการใน 9 กลุ่ม (ครอบคลุม 12 คณะ)
 - `POST /api/auth/register`
 - `POST /api/auth/login`
-- `GET /api/skills`
-- `POST /api/posts`, `GET /api/posts` (กรอง `skill/category/q`), `GET /api/posts/{id}`, `PATCH /api/posts/{id}` (ต้องส่ง Bearer token, 401 เมื่อ token ไม่ถูกต้อง)
+- `POST /api/auth/password/forgot`, `POST /api/auth/password/reset` — ลืมรหัสผ่านด้วยรหัส 6 หลักทางอีเมล
+- `POST /api/me/email/code`, `POST /api/me/email/verify` — ยืนยันอีเมลก่อนโพสต์/สมัคร
+- `GET /api/skills` (มีชื่อกลุ่ม), `GET /api/faculties` (12 คณะ มทร.ธัญบุรี)
+- `POST /api/posts`, `GET /api/posts` (กรอง `skill/category/q`), `GET /api/posts/{id}`, `PUT /api/posts/{id}` (แก้ไข), `PATCH /api/posts/{id}` (ปิด/เปิดรับ), `DELETE /api/posts/{id}` (ต้องส่ง Bearer token, 401 เมื่อ token ไม่ถูกต้อง)
 - `POST /api/posts/{id}/applications`, `GET /api/posts/{id}/applications`, `PATCH /api/applications/{id}` (owner เท่านั้นสำหรับ list/update)
 - `GET /api/me`, `PUT /api/me`, `GET /api/me/posts`, `GET /api/me/applications`
 - `POST /api/auth/logout` (revoke token ฝั่ง server)
@@ -31,11 +33,11 @@ Team Finder คือเว็บหาทีมและสมาชิกโ�
 
 สิ่งที่ยังไม่ทำในรอบนี้:
 
-- แก้ไข/ลบโพสต์
 - Chat, admin, รูปโปรไฟล์
-- Email verification, password reset
-- อีเมลแจ้งเตือนบน Railway: plan Trial/Hobby ปิด SMTP (ดู `docs/deploy.md`); in-app และ LINE ใช้ได้
+- Backup ฐานข้อมูลอัตโนมัติ (Railway backup ต้องใช้ plan Pro) และโดเมนของตัวเอง
 - ทดสอบกับผู้ใช้จริง 3–5 คน
+
+อีเมลบน Railway ส่งผ่าน Brevo HTTPS API เพราะ plan Trial/Hobby ปิด SMTP (ดู `docs/deploy.md`)
 
 ## สิ่งที่ต้องมี
 
@@ -139,7 +141,7 @@ npm run build
 
 ## เอกสารเพิ่มเติม
 
-- [`docs/api.md`](docs/api.md) — source of truth ของ request/response/error ทั้ง 23 endpoint
+- [`docs/api.md`](docs/api.md) — source of truth ของ request/response/error ทั้ง 27 endpoint
 - [`docs/deploy.md`](docs/deploy.md) — ขั้นตอน deploy production พร้อม Nginx/PHP-FPM/HTTPS
 - [`docs/handoff.md`](docs/handoff.md) — สิ่งที่ implement แล้ว, ผลตรวจจริง, ข้อจำกัด, งานถัดไป
 
