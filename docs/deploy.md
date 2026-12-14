@@ -50,7 +50,7 @@ Frontend กับ API อยู่ origin เดียวกัน จึงไ
 - secrets ใส่เฉพาะใน Railway Variables — ห้าม commit ทุกกรณี
 - error/warning ของ PHP ขึ้นใน **Deploy Logs** (image ตั้ง `LOG_TO_STDERR=1`) เป็นบรรทัดที่มี `[error]` — ดูตรงนี้ก่อนเมื่อ API ตอบ 500/503
 - `db.php`/`notifications.php` ใช้ลำดับ default < env < ไฟล์ local (`*-local.php`) — dev ที่มีไฟล์ local ทำงานเหมือนเดิม; env ที่ว่างหรือไม่ได้ตั้งไม่ทับ default
-- ลบ service หรือ volume ของ Railway = ข้อมูล MySQL หาย และ volume backup ของ Railway ต้องใช้ plan Pro — สำรองเองด้วย `scripts/backup-db.ps1` (เปิด TCP Proxy ของ MySQL ครั้งเดียว แล้วตั้ง `$env:MYSQL_PUBLIC_URL` จาก Variables ของ MySQL; ไฟล์ลง `backups/` ซึ่ง git ignore เพราะมีอีเมลและ LINE ID ของผู้ใช้)
+- ลบ service หรือ volume ของ Railway = ข้อมูล MySQL หาย และ volume backup ของ Railway ต้องใช้ plan Pro — สำรองเองด้วย `scripts/backup-db.ps1` (เปิด tunnel ด้วย `railway connect MySQL --tunnel-only` แล้วตั้ง `$env:MYSQL_PUBLIC_URL` เป็น URL ที่มันพิมพ์ออกมา — ไม่ต้องเปิด public access; ไฟล์ลง `backups/` ซึ่ง git ignore เพราะมีอีเมลและ LINE ID ของผู้ใช้)
 
 ## 1. ติดตั้ง packages
 

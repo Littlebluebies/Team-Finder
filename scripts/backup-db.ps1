@@ -1,11 +1,15 @@
 # Dumps the production MySQL on Railway into backups\ (git-ignored: it holds people's emails and LINE IDs).
 #
-# Needs: XAMPP (for mysqldump) and the MySQL service's public URL from Railway:
-#   MySQL service -> Settings -> Networking -> TCP Proxy (enable once), then
-#   MySQL service -> Variables -> MYSQL_PUBLIC_URL (copy the value; never commit it)
+# Needs XAMPP (for mysqldump) and a connection URL to the Railway MySQL. Preferred, keeps the
+# database private: Railway CLI tunnel (npm i -g @railway/cli, railway login, railway link), then in
+# one terminal leave running
+#   railway connect MySQL --tunnel-only
+# and copy the connection URL it prints (points at localhost). Fallback: MySQL -> Settings ->
+# Networking -> Add Public Access, use MYSQL_PUBLIC_URL from Variables, remove public access after.
+# Never commit or paste the URL: it contains the password.
 #
-# Usage (PowerShell, from the repo root):
-#   $env:MYSQL_PUBLIC_URL = "mysql://root:...@....proxy.rlwy.net:12345/railway"
+# Usage (PowerShell, second terminal, from the repo root):
+#   $env:MYSQL_PUBLIC_URL = "mysql://root:...@localhost:PORT/railway"
 #   .\scripts\backup-db.ps1
 #
 # Restore into a database (overwrites the tables in the dump):
