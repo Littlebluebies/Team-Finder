@@ -5,10 +5,14 @@ namespace app\controllers;
 use Yii;
 use app\services\EmailVerification;
 use app\models\Post;
+use app\models\Application;
+use app\models\Notification;
 use app\models\PostForm;
+use app\services\NotificationService;
 use yii\filters\auth\HttpBearerAuth;
 use yii\filters\VerbFilter;
 use yii\rest\Controller;
+use yii\web\ConflictHttpException;
 use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
 
@@ -30,7 +34,9 @@ class PostController extends Controller
                 'index' => ['GET'],
                 'view' => ['GET'],
                 'create' => ['POST'],
-                'close' => ['PATCH'],
+                'update' => ['PUT'],
+                'status' => ['PATCH'],
+                'delete' => ['DELETE'],
             ],
         ];
         return $behaviors;
@@ -127,25 +133,113 @@ class PostController extends Controller
         return $post->toApiArray(Yii::$app->user->getIdentity());
     }
 
-    public function actionClose($id)
+    public function actionUpdate($id)
     {
-        $post = Post::find()->where(['id' => (int)$id])->one();
+        $post = $this->findOwnPost($id);
+        $form = new PostForm();
+        $form->load(Yii::$app->request->getBodyParams(), '');
+        if ($form->update($post) === null) {
+            return $form;
+        }
+
+        $this->notifyRejected($form->autoRejected);
+        return $this->reload($post);
+    }
+
+    /** `{"status": "closed"}` stops new applications; `{"status": "open"}` takes them again. */
+    public function actionStatus($id)
+    {
+        $post = $this->findOwnPost($id);
+        $body = Yii::$app->request->getBodyParams();
+        $status = is_array($body) && isset($body['status']) ? $body['status'] : null;
+        if (!in_array($status, ['open', 'closed'], true)) {
+            $post->addError('status', 'Status must be open or closed.');
+            return $post;
+        }
+
+        if ($status === 'open') {
+            $transaction = Yii::$app->db->beginTransaction();
+            $post = Post::findForUpdate($post->id);
+            if ($post->acceptedCount() >= (int)$post->slots) {
+                $transaction->rollBack();
+                throw new ConflictHttpException('This post is full. Raise the number of people first.');
+            }
+            if ($post->deadline < date('Y-m-d')) {
+                $transaction->rollBack();
+                $post->addError('deadline', 'The deadline has passed. Edit the post to set a new one first.');
+                return $post;
+            }
+            $post->status = 'open';
+            $post->save(false, ['status']);
+            $transaction->commit();
+        } else {
+            $post->status = 'closed';
+            $post->save(false, ['status']);
+        }
+        return $this->reload($post);
+    }
+
+    /** Only while nobody has been accepted: once a team formed, close the post instead. */
+    public function actionDelete($id)
+    {
+        $post = $this->findOwnPost($id);
+
+        $transaction = Yii::$app->db->beginTransaction();
+        try {
+            $post = Post::findForUpdate($post->id);
+            if ($post->acceptedCount() > 0) {
+                throw new ConflictHttpException('People have already joined this post. Close it instead of deleting.');
+            }
+            $rejected = $post->rejectPending();
+            $transaction->commit();
+        } catch (\Throwable $exception) {
+            if ($transaction->isActive) {
+                $transaction->rollBack();
+            }
+            throw $exception;
+        }
+
+        // Tell waiting applicants (email/LINE go out now) before their rows disappear with the post.
+        $this->notifyRejected($rejected);
+
+        $transaction = Yii::$app->db->beginTransaction();
+        try {
+            // application -> post is ON DELETE RESTRICT; notifications go with their applications.
+            Application::deleteAll(['post_id' => $post->id]);
+            $post->delete();
+            $transaction->commit();
+        } catch (\Throwable $exception) {
+            if ($transaction->isActive) {
+                $transaction->rollBack();
+            }
+            throw $exception;
+        }
+        return ['deleted' => true];
+    }
+
+    private function findOwnPost($id)
+    {
+        $post = Post::findOne((int)$id);
         if ($post === null) {
             throw new NotFoundHttpException();
         }
         if ((int)$post->owner_id !== (int)Yii::$app->user->id) {
-            throw new ForbiddenHttpException('Only the post owner can close this post.');
+            throw new ForbiddenHttpException('Only the post owner can change this post.');
         }
+        return $post;
+    }
 
-        $body = Yii::$app->request->getBodyParams();
-        $status = is_array($body) && isset($body['status']) ? $body['status'] : null;
-        if ($status !== 'closed') {
-            $post->addError('status', 'Status must be closed.');
-            return $post;
+    private function reload(Post $post)
+    {
+        return Post::find()->with(['owner', 'skills', 'acceptedApplications'])
+            ->where(['id' => $post->id])->one()
+            ->toApiArray(Yii::$app->user->getIdentity());
+    }
+
+    private function notifyRejected(array $applications)
+    {
+        foreach ($applications as $application) {
+            NotificationService::dispatch($application, Notification::TYPE_REJECTED);
         }
-
-        $post->status = 'closed';
-        $post->save(false);
-        return $post->toApiArray(Yii::$app->user->getIdentity());
     }
 }

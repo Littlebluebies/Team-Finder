@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { closePost, fetchPost } from '../api/posts'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { deletePost, fetchPost, setPostStatus } from '../api/posts'
 import { applyToPost, fetchApplications, updateApplication } from '../api/applications'
 import { categoryLabel } from '../api/categories'
 import { ApiError, getFieldErrors } from '../api/client'
@@ -15,6 +15,7 @@ const STATUS_LABELS = {
 
 export default function PostDetailPage() {
   const { id } = useParams()
+  const navigate = useNavigate()
   const [post, setPost] = useState(null)
   const [applications, setApplications] = useState(null)
   const [myApplication, setMyApplication] = useState(null)
@@ -112,15 +113,38 @@ export default function PostDetailPage() {
     }
   }
 
-  async function handleClose() {
+  async function handleStatus(status) {
     setActing(true)
     setActionError('')
     try {
-      await closePost(id)
+      await setPostStatus(id, status)
       await refresh()
-    } catch {
-      setActionError('ปิดรับสมัครไม่สำเร็จ กรุณาลองใหม่')
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) {
+        setActionError('รับครบตามจำนวนแล้ว เพิ่มจำนวนที่รับในหน้าแก้ไขก่อนจึงจะเปิดรับได้')
+      } else if (error instanceof ApiError && error.status === 422) {
+        setActionError('เลยวันปิดรับแล้ว แก้ไขโพสต์เพื่อตั้งวันปิดรับใหม่ก่อน')
+      } else {
+        setActionError(status === 'open' ? 'เปิดรับสมัครไม่สำเร็จ กรุณาลองใหม่' : 'ปิดรับสมัครไม่สำเร็จ กรุณาลองใหม่')
+      }
     } finally {
+      setActing(false)
+    }
+  }
+
+  async function handleDelete() {
+    const waiting = applications?.filter((item) => item.status === 'pending').length ?? 0
+    const warning = waiting > 0 ? `\nผู้สมัครที่รออยู่ ${waiting} คนจะได้รับแจ้งว่าไม่ได้รับเลือก` : ''
+    if (!window.confirm(`ลบโพสต์ “${post.title}” ถาวร?${warning}`)) return
+    setActing(true)
+    setActionError('')
+    try {
+      await deletePost(id)
+      navigate('/me/posts', { replace: true })
+    } catch (error) {
+      setActionError(error instanceof ApiError && error.status === 409
+        ? 'มีคนเข้าทีมแล้ว ลบไม่ได้ ใช้ปิดรับสมัครแทน'
+        : 'ลบโพสต์ไม่สำเร็จ กรุณาลองใหม่')
       setActing(false)
     }
   }
@@ -214,13 +238,23 @@ export default function PostDetailPage() {
                   ))}
                 </ul>
               )}
-              {post.status === 'open' && (
-                <div className="rail-foot">
-                  <button className="rail-action" type="button" disabled={acting} onClick={handleClose}>
+              <div className="rail-foot">
+                <Link className="rail-action" to={`/posts/${post.id}/edit`}>แก้ไขโพสต์</Link>
+                {post.status === 'open' ? (
+                  <button className="rail-action" type="button" disabled={acting} onClick={() => handleStatus('closed')}>
                     ปิดรับสมัคร
                   </button>
-                </div>
-              )}
+                ) : post.accepted_count < post.slots && (
+                  <button className="rail-action" type="button" disabled={acting} onClick={() => handleStatus('open')}>
+                    เปิดรับสมัครอีกครั้ง
+                  </button>
+                )}
+                {post.accepted_count === 0 && (
+                  <button className="rail-action" type="button" disabled={acting} onClick={handleDelete}>
+                    ลบโพสต์
+                  </button>
+                )}
+              </div>
             </>
           ) : (
             <>

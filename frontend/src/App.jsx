@@ -75,6 +75,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={token ? <FeedPage /> : <Navigate to="/login" replace />} />
         <Route path="/posts/new" element={token ? <CreatePostPage /> : <Navigate to="/login" replace />} />
+        <Route path="/posts/:id/edit" element={token ? <CreatePostPage /> : <Navigate to="/login" replace />} />
         <Route path="/posts/:id" element={token ? <PostDetailPage /> : <Navigate to="/login" replace />} />
         <Route path="/me" element={token ? <ProfilePage /> : <Navigate to="/login" replace />} />
         <Route path="/me/posts" element={token ? <MyPostsPage /> : <Navigate to="/login" replace />} />

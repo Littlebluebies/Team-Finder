@@ -15,6 +15,8 @@ class PostForm extends Model
     public $slots;
     public $deadline;
     public $skill_ids = [];
+    /** @var Application[] set by update() when shrinking slots filled the post */
+    public $autoRejected = [];
 
     public function rules()
     {
@@ -43,21 +45,9 @@ class PostForm extends Model
         try {
             $post = new Post();
             $post->owner_id = $owner->id;
-            $post->title = $this->title;
-            $post->description = $this->description;
-            $post->category = $this->category;
-            $post->slots = (int)$this->slots;
-            $post->deadline = $this->deadline;
             $post->status = 'open';
-
-            if (!$post->save(false)) {
-                throw new \RuntimeException('Could not create post.');
-            }
-
-            $rows = array_map(static fn($skillId) => [$post->id, $skillId], $this->skill_ids);
-            Yii::$app->db->createCommand()
-                ->batchInsert('post_skill', ['post_id', 'skill_id'], $rows)
-                ->execute();
+            $this->fill($post);
+            $this->insertSkills($post);
 
             $transaction->commit();
             return $post;
@@ -67,5 +57,59 @@ class PostForm extends Model
             }
             throw $exception;
         }
+    }
+
+    /** Replaces every field. Returns null with errors set, or the saved post. */
+    public function update(Post $post)
+    {
+        if (!$this->validate()) {
+            return null;
+        }
+
+        $transaction = Yii::$app->db->beginTransaction();
+        try {
+            $post = Post::findForUpdate($post->id);
+            $accepted = $post->acceptedCount();
+            if ((int)$this->slots < $accepted) {
+                $this->addError('slots', "Slots cannot be fewer than the {$accepted} people already accepted.");
+                $transaction->rollBack();
+                return null;
+            }
+
+            $this->fill($post);
+            Yii::$app->db->createCommand()->delete('post_skill', ['post_id' => $post->id])->execute();
+            $this->insertSkills($post);
+            if ($post->status === 'open' && $accepted >= (int)$post->slots) {
+                $this->autoRejected = $post->closeAndRejectPending();
+            }
+
+            $transaction->commit();
+            return $post;
+        } catch (\Throwable $exception) {
+            if ($transaction->isActive) {
+                $transaction->rollBack();
+            }
+            throw $exception;
+        }
+    }
+
+    private function fill(Post $post)
+    {
+        $post->title = $this->title;
+        $post->description = $this->description;
+        $post->category = $this->category;
+        $post->slots = (int)$this->slots;
+        $post->deadline = $this->deadline;
+        if (!$post->save(false)) {
+            throw new \RuntimeException('Could not save post.');
+        }
+    }
+
+    private function insertSkills(Post $post)
+    {
+        $rows = array_map(static fn($skillId) => [$post->id, $skillId], $this->skill_ids);
+        Yii::$app->db->createCommand()
+            ->batchInsert('post_skill', ['post_id', 'skill_id'], $rows)
+            ->execute();
     }
 }

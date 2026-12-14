@@ -28,6 +28,8 @@ Source of truth สำหรับ API ที่ implement แล้ว หา�
 | GET | `/api/posts/{id}/applications` | ต้อง (Bearer token), เจ้าของโพสต์เท่านั้น |
 | PATCH | `/api/applications/{id}` | ต้อง (Bearer token), เจ้าของโพสต์เท่านั้น |
 | PATCH | `/api/posts/{id}` | ต้อง (Bearer token), เจ้าของโพสต์เท่านั้น |
+| PUT | `/api/posts/{id}` | ต้อง (Bearer token), เจ้าของโพสต์เท่านั้น |
+| DELETE | `/api/posts/{id}` | ต้อง (Bearer token), เจ้าของโพสต์เท่านั้น |
 | GET | `/api/me` | ต้อง (Bearer token) |
 | PUT | `/api/me` | ต้อง (Bearer token) |
 | GET | `/api/me/posts` | ต้อง (Bearer token) |
@@ -448,25 +450,44 @@ response เป็น application object รูปแบบเดียวกั
 
 ## 10. `PATCH /api/posts/{id}`
 
-ต้องล็อกอินและเป็นเจ้าของโพสต์ ใช้ปิดรับสมัคร
+ต้องล็อกอินและเป็นเจ้าของโพสต์ ใช้ปิดหรือเปิดรับสมัครอีกครั้ง
 
 ### Request fields
 
 | Field | Required | Rules |
 | --- | --- | --- |
-| `status` | yes | ต้องเป็น `closed` เท่านั้น |
+| `status` | yes | `closed` หรือ `open` |
 
 ### Success — `200 OK`
 
-response เป็น post object รูปแบบเดียวกับข้อ 6 การปิดโพสต์ที่ปิดอยู่แล้วสำเร็จได้ (idempotent)
+response เป็น post object รูปแบบเดียวกับข้อ 6; ทำซ้ำสถานะเดิมก็สำเร็จ (idempotent) การปิดไม่แตะใบสมัคร pending
 
 ### Errors
 
 - `401` — ขาด header, token ผิด หรือ token หมดอายุ
 - `403` — ผู้เรียกไม่ใช่เจ้าของโพสต์
 - `404` — ไม่มีโพสต์ที่มี id นี้
-- `422` — `status` ไม่ใช่ `closed`
+- `409` — เปิดรับใหม่ แต่ตอบรับครบ `slots` แล้ว (เพิ่ม `slots` ด้วยข้อ 10.1 ก่อน)
+- `422` — `status` ไม่ใช่ `open`/`closed` หรือเปิดรับใหม่หลังเลย `deadline` (field `deadline`)
 - `400 Bad Request` — JSON parse ไม่ได้
+
+## 10.1 `PUT /api/posts/{id}`
+
+ต้องล็อกอินและเป็นเจ้าของโพสต์ แก้ไขทุกช่อง — body เหมือน `POST /api/posts` ทุก field (ส่งครบทุก field; `skill_ids` แทนที่ของเดิมทั้งชุด)
+
+- `slots` ต้องไม่น้อยกว่าจำนวนที่ตอบรับไปแล้ว (`422` field `slots`)
+- ถ้าโพสต์เปิดอยู่และ `slots` เท่ากับจำนวนที่ตอบรับพอดี โพสต์จะปิดและใบสมัคร pending ถูก reject พร้อมแจ้งเตือน (กติกาเดียวกับตอนตอบรับครบ)
+- แก้ `slots` ให้มากขึ้นไม่เปิดโพสต์ที่ปิดอยู่ให้เอง — ใช้ข้อ 10 `{"status": "open"}`
+
+`200 OK` — post object รูปแบบเดียวกับข้อ 6; errors: `401`, `403`, `404`, `422` (validation เดียวกับข้อ 4), `400`
+
+## 10.2 `DELETE /api/posts/{id}`
+
+ต้องล็อกอินและเป็นเจ้าของโพสต์ ลบถาวรได้เฉพาะโพสต์ที่ยังไม่มีใครถูกตอบรับ
+
+- `200 OK` — `{ "deleted": true }`; ใบสมัคร pending ถูก reject และส่งแจ้งเตือน (อีเมล/LINE ออกทันที) ก่อนลบ จากนั้นใบสมัครทั้งหมดและการแจ้งเตือนในแอปของโพสต์นี้ถูกลบไปด้วย
+- `409` — มีคนถูกตอบรับแล้ว (ให้ปิดรับแทน)
+- `401`, `403`, `404`
 
 ## 11. `GET /api/me`
 

@@ -36,6 +36,40 @@ class Post extends ActiveRecord
             ->andOnCondition(['application.status' => 'pending']);
     }
 
+    /** Locks the row until the transaction ends, so slot counts cannot change underneath. */
+    public static function findForUpdate($id)
+    {
+        return static::findBySql('SELECT * FROM {{%post}} WHERE id = :id FOR UPDATE', [':id' => (int)$id])->one();
+    }
+
+    public function acceptedCount()
+    {
+        return (int)Application::find()->where(['post_id' => $this->id, 'status' => 'accepted'])->count();
+    }
+
+    /**
+     * No one else can join, so answer everyone still waiting instead of leaving them pending.
+     * Call inside a transaction; dispatch the rejected notifications after commit.
+     * @return Application[] the applications that were rejected
+     */
+    public function closeAndRejectPending()
+    {
+        $this->status = 'closed';
+        $this->save(false, ['status']);
+        return $this->rejectPending();
+    }
+
+    /** @return Application[] */
+    public function rejectPending()
+    {
+        $pending = Application::find()->where(['post_id' => $this->id, 'status' => 'pending'])->all();
+        foreach ($pending as $application) {
+            $application->status = 'rejected';
+            $application->save(false, ['status']);
+        }
+        return $pending;
+    }
+
     public function toApiArray($viewer = null, $includeApplication = false)
     {
         $viewerId = $viewer === null ? null : (int)$viewer->id;

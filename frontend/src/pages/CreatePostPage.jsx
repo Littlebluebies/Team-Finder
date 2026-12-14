@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { createPost } from '../api/posts'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { createPost, fetchPost, updatePost } from '../api/posts'
 import { CATEGORIES } from '../api/categories'
 import { ApiError, getFieldErrors } from '../api/client'
 import { getSkills } from '../api/skills'
@@ -15,7 +15,10 @@ function todayLocal() {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 }
 
+// Also the edit page (/posts/:id/edit): same form, prefilled.
 export default function CreatePostPage() {
+  const { id } = useParams()
+  const editing = id !== undefined
   const [form, setForm] = useState(initialForm)
   const [skills, setSkills] = useState([])
   const [selectedSkills, setSelectedSkills] = useState([])
@@ -33,6 +36,29 @@ export default function CreatePostPage() {
       .finally(() => { if (active) setLoadingSkills(false) })
     return () => { active = false }
   }, [])
+
+  useEffect(() => {
+    if (!editing) return undefined
+    let active = true
+    fetchPost(id)
+      .then((post) => {
+        if (!active) return
+        if (!post.is_owner) {
+          setMessage('แก้ไขได้เฉพาะโพสต์ของคุณเอง')
+          return
+        }
+        setForm({
+          title: post.title,
+          description: post.description,
+          category: post.category,
+          slots: String(post.slots),
+          deadline: post.deadline,
+        })
+        setSelectedSkills(post.skills.map((skill) => skill.id))
+      })
+      .catch(() => { if (active) setMessage('โหลดโพสต์ไม่สำเร็จ หรือโพสต์ไม่มีอยู่แล้ว') })
+    return () => { active = false }
+  }, [editing, id])
 
   function update(event) {
     setForm((current) => ({ ...current, [event.target.name]: event.target.value }))
@@ -55,11 +81,8 @@ export default function CreatePostPage() {
 
     setSubmitting(true)
     try {
-      const post = await createPost({
-        ...form,
-        slots: Number(form.slots),
-        skill_ids: selectedSkills,
-      })
+      const payload = { ...form, slots: Number(form.slots), skill_ids: selectedSkills }
+      const post = editing ? await updatePost(id, payload) : await createPost(payload)
       navigate(`/posts/${post.id}`)
     } catch (error) {
       if (error instanceof ApiError) {
@@ -76,8 +99,10 @@ export default function CreatePostPage() {
   return (
     <main className="shell page-shell">
       <section className="card form-card">
-        <h1>สร้างโพสต์หาทีม</h1>
-        <p>บอกให้เพื่อน ๆ รู้ว่าคุณกำลังหาสมาชิกทีมสำหรับโปรเจกต์อะไร</p>
+        <h1>{editing ? 'แก้ไขโพสต์' : 'สร้างโพสต์หาทีม'}</h1>
+        <p>{editing
+          ? 'แก้ได้ทุกช่อง จำนวนที่รับต้องไม่น้อยกว่าคนที่ตอบรับไปแล้ว ถ้าเท่ากันพอดีโพสต์จะปิดรับเอง'
+          : 'บอกให้เพื่อน ๆ รู้ว่าคุณกำลังหาสมาชิกทีมสำหรับโปรเจกต์อะไร'}</p>
         {message && <div className="alert" role="alert">{message}</div>}
         <form onSubmit={submit}>
           <label className="field">
@@ -182,9 +207,9 @@ export default function CreatePostPage() {
           </fieldset>
           <div className="form-actions">
             <button className="button" type="submit" disabled={submitting || loadingSkills}>
-              {submitting ? 'กำลังโพสต์…' : 'โพสต์หาทีม'}
+              {submitting ? 'กำลังบันทึก…' : editing ? 'บันทึกการแก้ไข' : 'โพสต์หาทีม'}
             </button>
-            <Link className="button secondary" to="/">ยกเลิก</Link>
+            <Link className="button secondary" to={editing ? `/posts/${id}` : '/'}>ยกเลิก</Link>
           </div>
         </form>
       </section>

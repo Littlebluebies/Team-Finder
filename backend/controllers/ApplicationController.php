@@ -111,18 +111,14 @@ class ApplicationController extends Controller
         $transaction = Yii::$app->db->beginTransaction();
         try {
             // Lock the post row so two accepts for the same post run one after the other.
-            $post = Post::findBySql('SELECT * FROM {{%post}} WHERE id = :id FOR UPDATE', [
-                ':id' => (int)$application->post_id,
-            ])->one();
+            $post = Post::findForUpdate($application->post_id);
             $application->refresh();
             if ($application->status !== 'pending') {
                 throw new ConflictHttpException('Application has already been processed.');
             }
 
             if ($status === 'accepted') {
-                $accepted = (int)Application::find()
-                    ->where(['post_id' => $post->id, 'status' => 'accepted'])
-                    ->count();
+                $accepted = $post->acceptedCount();
                 if ($accepted >= (int)$post->slots) {
                     throw new ConflictHttpException('All slots for this post are already filled.');
                 }
@@ -132,17 +128,7 @@ class ApplicationController extends Controller
             $application->save(false);
 
             if ($status === 'accepted' && $accepted + 1 >= (int)$post->slots) {
-                $post->status = 'closed';
-                $post->save(false);
-
-                // No one else can be accepted now, so answer the rest instead of leaving them pending.
-                $autoRejected = Application::find()
-                    ->where(['post_id' => $post->id, 'status' => 'pending'])
-                    ->all();
-                foreach ($autoRejected as $other) {
-                    $other->status = 'rejected';
-                    $other->save(false, ['status']);
-                }
+                $autoRejected = $post->closeAndRejectPending();
             }
 
             $transaction->commit();

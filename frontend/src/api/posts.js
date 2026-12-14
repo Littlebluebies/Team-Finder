@@ -17,6 +17,15 @@ export function createPost(payload) {
   return apiFetch('/posts', { method: 'POST', body: payload, auth: true })
 }
 
-export function closePost(id) {
-  return apiFetch(`/posts/${id}`, { method: 'PATCH', body: { status: 'closed' }, auth: true })
+export function updatePost(id, payload) {
+  return apiFetch(`/posts/${id}`, { method: 'PUT', body: payload, auth: true })
+}
+
+// status: 'open' | 'closed'
+export function setPostStatus(id, status) {
+  return apiFetch(`/posts/${id}`, { method: 'PATCH', body: { status }, auth: true })
+}
+
+export function deletePost(id) {
+  return apiFetch(`/posts/${id}`, { method: 'DELETE', auth: true })
 }

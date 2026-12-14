@@ -601,7 +601,7 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
   border: 1px solid var(--rule-strong);
   background: transparent;
 }
-.rail-foot { padding-top: 14px; }
+.rail-foot { display: flex; flex-wrap: wrap; gap: 16px; padding-top: 14px; }
 .rail-action {
   padding: 0;
   border: 0;
