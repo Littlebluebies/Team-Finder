@@ -70,9 +70,9 @@ Endpoint ที่ระบุว่า "ต้อง" ล็อกอินต�
 | `email` | yes | valid email, max 190, trim + lowercase, unique |
 | `password` | yes | 8–72 characters |
 | `display_name` | yes | 1–100 characters after trim |
-| `faculty` | yes | ต้องตรงกับชื่อใดชื่อหนึ่งจาก `GET /api/faculties` (12 คณะของ มทร.ธัญบุรี) |
+| `faculty` | yes | ต้องตรงกับชื่อใดชื่อหนึ่งจาก `GET /api/faculties` (12 คณะของ มทร.ธัญบุรี หรือ `บุคคลทั่วไป`) |
 | `major` | yes | 1–150 characters after trim |
-| `year` | yes | integer 1–5 (`5` = ปี 5 ขึ้นไป) |
+| `year` | yes* | integer 1–5 (`5` = ปี 5 ขึ้นไป); *ไม่ต้องส่งเมื่อ `faculty` = `บุคคลทั่วไป` — ระบบเก็บเป็น `null` และ user/applicant object มี `year: null` |
 | `line_id` | yes | 1–50 characters after trim |
 | `skill_ids` | yes | non-empty array of unique positive integers; every id must exist in `skill` |
 
@@ -213,7 +213,7 @@ Token ที่ได้จะต่างจาก token เดิมเสม�
 
 ## 3.1 `GET /api/faculties`
 
-ไม่ต้องล็อกอิน คืน 12 คณะของ มทร.ธัญบุรี (จาก `backend/config/faculties.php`) เรียงตามไฟล์นั้น พร้อม `majors` = สาขาที่ผู้ใช้ในคณะนั้นกรอกไว้แล้ว เรียงจากใช้มากสุด สูงสุด 30 รายการ ใช้เป็นคำแนะนำของช่องสาขา (สาขายังพิมพ์อิสระได้)
+ไม่ต้องล็อกอิน คืน 12 คณะของ มทร.ธัญบุรี ตามด้วย `บุคคลทั่วไป` สำหรับคนนอก มทร. (จาก `backend/config/faculties.php`) เรียงตามไฟล์นั้น พร้อม `majors` = สาขาที่ผู้ใช้ในคณะนั้นกรอกไว้แล้ว เรียงจากใช้มากสุด สูงสุด 30 รายการ ใช้เป็นคำแนะนำของช่องสาขา (สาขายังพิมพ์อิสระได้)
 
 ### Success — `200 OK`
 
@@ -521,9 +521,9 @@ response เป็น post object รูปแบบเดียวกับข�
 | Field | Required | Rules |
 | --- | --- | --- |
 | `display_name` | yes | 1–100 characters after trim |
-| `faculty` | yes | ต้องตรงกับชื่อใดชื่อหนึ่งจาก `GET /api/faculties` (12 คณะของ มทร.ธัญบุรี) |
+| `faculty` | yes | ต้องตรงกับชื่อใดชื่อหนึ่งจาก `GET /api/faculties` (12 คณะของ มทร.ธัญบุรี หรือ `บุคคลทั่วไป`) |
 | `major` | yes | 1–150 characters after trim |
-| `year` | yes | integer 1–5 (`5` = ปี 5 ขึ้นไป) |
+| `year` | yes* | integer 1–5 (`5` = ปี 5 ขึ้นไป); *ไม่ต้องส่งเมื่อ `faculty` = `บุคคลทั่วไป` — ระบบเก็บเป็น `null` และ user/applicant object มี `year: null` |
 | `line_id` | yes | 1–50 characters after trim |
 | `bio` | no | string max 2000; ค่าว่างกลายเป็น `null` |
 | `skill_ids` | yes | non-empty array of unique positive integers; every id must exist in `skill` |

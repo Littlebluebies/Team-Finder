@@ -15,4 +15,6 @@ return [
     'คณะสถาปัตยกรรมศาสตร์',
     'คณะพยาบาลศาสตร์',
     'คณะการแพทย์บูรณาการ',
+    // Not a faculty: lets people outside RMUTT join (no study year).
+    app\models\User::OUTSIDER,
 ];

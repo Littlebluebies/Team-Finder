@@ -202,7 +202,7 @@ export default function PostDetailPage() {
                         <span className="comment-time">{application.created_at}</span>
                       </div>
                       <p className="comment-skills">
-                        {application.applicant.faculty} · {application.applicant.major} · {yearLabel(application.applicant.year)}
+                        {[application.applicant.faculty, application.applicant.major, application.applicant.year && yearLabel(application.applicant.year)].filter(Boolean).join(' · ')}
                       </p>
                       {application.applicant.skills.length > 0 && (
                         <p className="comment-skills">

@@ -38,12 +38,13 @@ class ProfileForm extends Model
 
         return [
             [['display_name', 'faculty', 'major', 'line_id'], 'filter', 'filter' => $trim],
-            [['display_name', 'faculty', 'major', 'year', 'line_id', 'skill_ids'], 'required'],
+            [['display_name', 'faculty', 'major', 'line_id', 'skill_ids'], 'required'],
+            ['year', 'required', 'when' => fn() => $this->faculty !== User::OUTSIDER],
             ['display_name', 'string', 'max' => 100],
             ['faculty', 'in', 'range' => require Yii::getAlias('@app/config/faculties.php'), 'message' => 'เลือกคณะจากรายการ'],
             ['major', 'string', 'max' => 150],
             // 5 = ปี 5 ขึ้นไป
-            ['year', 'integer', 'min' => 1, 'max' => 5],
+            ['year', 'integer', 'min' => 1, 'max' => 5, 'when' => fn() => $this->faculty !== User::OUTSIDER],
             ['line_id', 'string', 'max' => 50],
             ['line_id', 'unique', 'targetClass' => User::class, 'targetAttribute' => 'line_id',
                 'filter' => fn($query) => $query->andWhere(['<>', 'id', (int)$this->userId]), 'message' => 'LINE ID นี้มีบัญชีอื่นใช้อยู่แล้ว'],
@@ -64,7 +65,7 @@ class ProfileForm extends Model
             $user->display_name = $this->display_name;
             $user->faculty = $this->faculty;
             $user->major = $this->major;
-            $user->year = (int)$this->year;
+            $user->year = $this->faculty === User::OUTSIDER ? null : (int)$this->year;
             $user->line_id = $this->line_id;
             $user->bio = $this->bio === '' ? null : $this->bio;
 

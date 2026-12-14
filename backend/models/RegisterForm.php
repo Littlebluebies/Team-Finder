@@ -41,8 +41,9 @@ class RegisterForm extends Model
             [['display_name', 'faculty', 'major', 'line_id'], 'filter', 'filter' => $trim],
             [[
                 'email', 'password', 'display_name', 'faculty', 'major',
-                'year', 'line_id', 'skill_ids',
+                'line_id', 'skill_ids',
             ], 'required'],
+            ['year', 'required', 'when' => fn() => $this->faculty !== User::OUTSIDER],
             ['email', 'email'],
             ['email', 'string', 'max' => 190],
             ['email', 'unique', 'targetClass' => User::class, 'targetAttribute' => 'email'],
@@ -51,7 +52,7 @@ class RegisterForm extends Model
             ['faculty', 'in', 'range' => require Yii::getAlias('@app/config/faculties.php'), 'message' => 'เลือกคณะจากรายการ'],
             ['major', 'string', 'max' => 150],
             // 5 = ปี 5 ขึ้นไป
-            ['year', 'integer', 'min' => 1, 'max' => 5],
+            ['year', 'integer', 'min' => 1, 'max' => 5, 'when' => fn() => $this->faculty !== User::OUTSIDER],
             ['line_id', 'string', 'max' => 50],
             ['line_id', 'unique', 'targetClass' => User::class, 'targetAttribute' => 'line_id', 'message' => 'LINE ID นี้มีบัญชีอื่นใช้อยู่แล้ว'],
             ['skill_ids', 'validateSkills', 'skipOnEmpty' => false],
@@ -71,7 +72,7 @@ class RegisterForm extends Model
             $user->display_name = $this->display_name;
             $user->faculty = $this->faculty;
             $user->major = $this->major;
-            $user->year = (int)$this->year;
+            $user->year = $this->faculty === User::OUTSIDER ? null : (int)$this->year;
             $user->line_id = $this->line_id;
             $user->password_hash = Yii::$app->security->generatePasswordHash($this->password);
             $token = $user->issueAccessToken();

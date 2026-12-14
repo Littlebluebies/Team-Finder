@@ -31,7 +31,8 @@ $userId = null;
 try {
     [$status, $faculties] = request('GET', $baseUrl . '/faculties');
     check($status === 200, 'GET faculties did not return 200');
-    check(count($faculties) === 12, 'GET faculties count differs');
+    check(count($faculties) === 13, 'GET faculties count differs');
+    check(end($faculties)['name'] === 'บุคคลทั่วไป', 'Outsider choice is not last');
     check(in_array('คณะเทคโนโลยีสื่อสารมวลชน', array_column($faculties, 'name'), true), 'GET faculties missing MCT');
     check(is_array($faculties[0]['majors']), 'GET faculties majors is not a list');
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchMe, updateMe } from '../api/me'
 import { getSkills } from '../api/skills'
-import { getFaculties } from '../api/faculties'
+import { OUTSIDER, getFaculties } from '../api/faculties'
 import StudyFields from '../components/StudyFields'
 import { ApiError, getFieldErrors } from '../api/client'
 import { getLineAuthorizeUrl, unlinkLine } from '../api/notifications'
@@ -37,7 +37,7 @@ export default function ProfilePage() {
           display_name: profile.display_name,
           faculty: profile.faculty,
           major: profile.major,
-          year: String(profile.year),
+          year: String(profile.year ?? 1),
           line_id: profile.line_id,
           bio: profile.bio || '',
         })
@@ -74,12 +74,13 @@ export default function ProfilePage() {
 
     setSubmitting(true)
     try {
-      const profile = await updateMe({ ...form, year: Number(form.year), skill_ids: selectedSkills })
+      const year = form.faculty === OUTSIDER ? null : Number(form.year)
+      const profile = await updateMe({ ...form, year, skill_ids: selectedSkills })
       setForm({
         display_name: profile.display_name,
         faculty: profile.faculty,
         major: profile.major,
-        year: String(profile.year),
+        year: String(profile.year ?? 1),
         line_id: profile.line_id,
         bio: profile.bio || '',
       })

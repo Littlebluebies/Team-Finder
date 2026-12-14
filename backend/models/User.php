@@ -8,6 +8,9 @@ use yii\web\IdentityInterface;
 
 class User extends ActiveRecord implements IdentityInterface
 {
+    /** Faculty choice for people outside RMUTT; they have no study year. */
+    public const OUTSIDER = 'บุคคลทั่วไป';
+
     public static function tableName()
     {
         return 'user';
@@ -74,7 +77,7 @@ class User extends ActiveRecord implements IdentityInterface
             'display_name' => $this->display_name,
             'faculty' => $this->faculty,
             'major' => $this->major,
-            'year' => (int)$this->year,
+            'year' => $this->year === null ? null : (int)$this->year,
             'line_id' => $this->line_id,
             'line_linked' => $this->line_user_id !== null,
             'line_linked_at' => $this->line_linked_at,

@@ -1,9 +1,12 @@
+import { OUTSIDER } from '../api/faculties'
 import { YEARS, yearLabel } from '../yearLabel'
 
-// Faculty from the RMUTT list, free-text major with suggestions from that faculty, year 1–5+.
+// Faculty from the RMUTT list (or บุคคลทั่วไป), free-text major with suggestions from that faculty, year 1–5+.
+// Outsiders have no year, so the year field disappears for them.
 export default function StudyFields({ form, onChange, fieldErrors, faculties }) {
   const known = faculties.some((faculty) => faculty.name === form.faculty)
   const majors = faculties.find((faculty) => faculty.name === form.faculty)?.majors ?? []
+  const outsider = form.faculty === OUTSIDER
 
   return (
     <>
@@ -24,14 +27,14 @@ export default function StudyFields({ form, onChange, fieldErrors, faculties }) 
         {fieldErrors.faculty && <small id="faculty-error" className="field-error">{fieldErrors.faculty}</small>}
       </label>
       <label className="field">
-        <span>สาขา</span>
+        <span>{outsider ? 'สาขา / อาชีพ' : 'สาขา'}</span>
         <input
           name="major"
           value={form.major}
           onChange={onChange}
           list="major-options"
           autoComplete="off"
-          placeholder={majors.length > 0 ? 'พิมพ์หรือเลือกจากที่เพื่อนในคณะใช้' : ''}
+          placeholder={outsider ? 'เช่น นักออกแบบอิสระ, นักศึกษามหาวิทยาลัยอื่น' : majors.length > 0 ? 'พิมพ์หรือเลือกจากที่เพื่อนในคณะใช้' : ''}
           required
           maxLength={150}
           aria-invalid={Boolean(fieldErrors.major)}
@@ -42,6 +45,7 @@ export default function StudyFields({ form, onChange, fieldErrors, faculties }) 
         </datalist>
         {fieldErrors.major && <small id="major-error" className="field-error">{fieldErrors.major}</small>}
       </label>
+      {!outsider && (
       <label className="field">
         <span>ชั้นปี</span>
         <select
@@ -56,6 +60,7 @@ export default function StudyFields({ form, onChange, fieldErrors, faculties }) 
         </select>
         {fieldErrors.year && <small id="year-error" className="field-error">{fieldErrors.year}</small>}
       </label>
+      )}
     </>
   )
 }

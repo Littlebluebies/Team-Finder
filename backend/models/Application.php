@@ -43,7 +43,7 @@ class Application extends ActiveRecord
             'display_name' => $this->applicant->display_name,
             'faculty' => $this->applicant->faculty,
             'major' => $this->applicant->major,
-            'year' => (int)$this->applicant->year,
+            'year' => $this->applicant->year === null ? null : (int)$this->applicant->year,
             'skills' => array_map(static function ($skill) {
                 return ['id' => (int)$skill->id, 'name' => $skill->name];
             }, $this->applicant->skills),

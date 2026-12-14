@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { register } from '../api/auth'
 import { ApiError, getFieldErrors } from '../api/client'
 import { getSkills } from '../api/skills'
-import { getFaculties } from '../api/faculties'
+import { OUTSIDER, getFaculties } from '../api/faculties'
 import StudyFields from '../components/StudyFields'
 import AuthLinks from '../components/AuthLinks'
 import SkillPicker from '../components/SkillPicker'
@@ -57,7 +57,8 @@ export default function RegisterPage({ onAuth }) {
 
     setSubmitting(true)
     try {
-      const result = await register({ ...form, year: Number(form.year), skill_ids: selectedSkills })
+      const year = form.faculty === OUTSIDER ? null : Number(form.year)
+      const result = await register({ ...form, year, skill_ids: selectedSkills })
       onAuth(result)
       navigate('/verify-email')
     } catch (error) {

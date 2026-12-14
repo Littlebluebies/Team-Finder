@@ -100,6 +100,24 @@ try {
     ], $token);
     check($status === 200, 'Keeping own LINE ID did not return 200: ' . json_encode($kept));
 
+    // 200: people outside RMUTT pick บุคคลทั่วไป and have no year (any year sent is dropped).
+    [$status, $outsider] = request('PUT', $baseUrl . '/me', [
+        'display_name' => 'Outsider', 'faculty' => 'บุคคลทั่วไป', 'major' => 'นักพัฒนาอิสระ',
+        'year' => 3, 'line_id' => $newLineId, 'skill_ids' => [1],
+    ], $token);
+    check($status === 200 && $outsider['year'] === null, 'Outsider profile did not save with year null: ' . json_encode($outsider));
+    [$status, $outsider] = request('PUT', $baseUrl . '/me', [
+        'display_name' => 'Outsider', 'faculty' => 'บุคคลทั่วไป', 'major' => 'นักพัฒนาอิสระ',
+        'line_id' => $newLineId, 'skill_ids' => [1],
+    ], $token);
+    check($status === 200, 'Outsider without year did not return 200');
+    // A student still needs a year.
+    [$status, $errors] = request('PUT', $baseUrl . '/me', [
+        'display_name' => 'x', 'faculty' => 'คณะเทคโนโลยีสื่อสารมวลชน', 'major' => 'm',
+        'line_id' => $newLineId, 'skill_ids' => [1],
+    ], $token);
+    check($status === 422 && in_array('year', array_column($errors, 'field'), true), 'Student without year did not return 422');
+
     // 422: faculty must come from the RMUTT list; year stops at 5 (ปี 5 ขึ้นไป).
     [$status, $errors] = request('PUT', $baseUrl . '/me', [
         'display_name' => 'x', 'faculty' => 'Updated Faculty', 'major' => 'm',
