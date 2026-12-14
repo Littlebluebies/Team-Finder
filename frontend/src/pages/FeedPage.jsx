@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchPosts } from '../api/posts'
-import { getSkills } from '../api/skills'
+import { getSkills, groupSkills } from '../api/skills'
 import { CATEGORIES, categoryLabel } from '../api/categories'
 
 const emptyFilters = { skill: '', category: '', q: '' }
@@ -83,7 +83,11 @@ export default function FeedPage() {
           <span>ทักษะ</span>
           <select name="skill" value={filters.skill} onChange={update} disabled={Boolean(skillError)}>
             <option value="">ทั้งหมด</option>
-            {skills.map((skill) => <option key={skill.id} value={skill.id}>{skill.name}</option>)}
+            {groupSkills(skills).map(([group, items]) => (
+              <optgroup key={group} label={group}>
+                {items.map((skill) => <option key={skill.id} value={skill.id}>{skill.name}</option>)}
+              </optgroup>
+            ))}
           </select>
         </label>
         <label className="field">

@@ -28,11 +28,14 @@ foreach ($expectedTables as $table) {
 }
 echo "PASS: six required tables exist\n";
 
-$skills = $db->createCommand('SELECT id, name FROM skill ORDER BY id')->queryAll();
-check(array_column($skills, 'name') === [
+$skills = $db->createCommand('SELECT id, name, group_name FROM skill ORDER BY id')->queryAll();
+// The original six keep their ids; users and posts already point at them.
+check(array_column(array_slice($skills, 0, 6), 'name') === [
     'ตัดต่อ', 'เขียนเว็บ', 'ถ่ายภาพ', 'UI/UX', 'เขียนคอนเทนต์', 'วิเคราะห์ข้อมูล',
-], 'Skill seed or ordering differs');
-echo "PASS: skill seed is exact and ordered\n";
+], 'Original skill ids changed');
+check(count($skills) === 57, 'Skill count differs: ' . count($skills));
+check(!in_array('', array_column($skills, 'group_name'), true), 'A skill has no group');
+echo "PASS: skill seed keeps original ids and every skill has a group\n";
 
 $tx = $db->beginTransaction();
 try {

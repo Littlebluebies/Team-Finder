@@ -37,9 +37,12 @@ try {
 
     [$status, $skills] = request('GET', $baseUrl . '/skills');
     check($status === 200, 'GET skills did not return 200');
-    check(array_column($skills, 'name') === [
-        'ตัดต่อ', 'เขียนเว็บ', 'ถ่ายภาพ', 'UI/UX', 'เขียนคอนเทนต์', 'วิเคราะห์ข้อมูล',
-    ], 'Skills response differs');
+    check(count($skills) === 57, 'Skills response count differs');
+    check(array_keys($skills[0]) === ['id', 'name', 'group'], 'Skill shape differs');
+    // Grouped order: each group appears as one consecutive run.
+    $groups = array_column($skills, 'group');
+    check(count(array_unique($groups)) === count(array_filter($groups, static fn($g, $i) => $i === 0 || $groups[$i - 1] !== $g, ARRAY_FILTER_USE_BOTH)), 'Skills are not grouped');
+    check($skills[0]['name'] === 'เขียนเว็บ', 'First skill differs');
 
     [$status, $registered] = request('POST', $baseUrl . '/auth/register', $payload);
     check($status === 201, 'Register did not return 201: ' . json_encode($registered));

@@ -6,6 +6,7 @@ import { getSkills } from '../api/skills'
 import { getFaculties } from '../api/faculties'
 import StudyFields from '../components/StudyFields'
 import AuthLinks from '../components/AuthLinks'
+import SkillPicker from '../components/SkillPicker'
 
 const initialForm = {
   email: '', password: '', display_name: '', faculty: '', major: '', year: '1', line_id: '',
@@ -117,18 +118,7 @@ export default function RegisterPage({ onAuth }) {
           >
             <legend>ทักษะของคุณ</legend>
             {loadingSkills ? <p>กำลังโหลดทักษะ…</p> : (
-              <div className="skill-grid">
-                {skills.map((skill) => (
-                  <label className="skill-option" key={skill.id}>
-                    <input
-                      type="checkbox"
-                      checked={selectedSkills.includes(skill.id)}
-                      onChange={() => toggleSkill(skill.id)}
-                    />
-                    <span>{skill.name}</span>
-                  </label>
-                ))}
-              </div>
+              <SkillPicker skills={skills} selected={selectedSkills} onToggle={toggleSkill} />
             )}
             {fieldErrors.skill_ids && <small id="skill-ids-error" className="field-error" role="alert">{fieldErrors.skill_ids}</small>}
           </fieldset>

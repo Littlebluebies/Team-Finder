@@ -5,6 +5,7 @@ import { getFaculties } from '../api/faculties'
 import StudyFields from '../components/StudyFields'
 import { ApiError, getFieldErrors } from '../api/client'
 import { getLineAuthorizeUrl, unlinkLine } from '../api/notifications'
+import SkillPicker from '../components/SkillPicker'
 
 const initialForm = {
   display_name: '', faculty: '', major: '', year: '1', line_id: '', bio: '',
@@ -154,18 +155,7 @@ export default function ProfilePage() {
           <p className="privacy-note">LINE ID จะแสดงให้บุคคลที่เกี่ยวข้องเมื่อใบสมัครได้รับการตอบรับเท่านั้น</p>
           <fieldset className="skills-fieldset" disabled={submitting}>
             <legend>ทักษะของคุณ</legend>
-            <div className="skill-grid">
-              {skills.map((skill) => (
-                <label className="skill-option" key={skill.id}>
-                  <input
-                    type="checkbox"
-                    checked={selectedSkills.includes(skill.id)}
-                    onChange={() => toggleSkill(skill.id)}
-                  />
-                  <span>{skill.name}</span>
-                </label>
-              ))}
-            </div>
+            <SkillPicker skills={skills} selected={selectedSkills} onToggle={toggleSkill} />
             {fieldErrors.skill_ids && <small className="field-error" role="alert">{fieldErrors.skill_ids}</small>}
           </fieldset>
           <div className="form-actions">

@@ -416,7 +416,15 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
   letter-spacing: 0.02em;
   line-height: 1.3;
 }
-.skill-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+.skill-group + .skill-group { margin-top: 18px; }
+.skill-group-title {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.skill-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0 20px; }
 .skill-option {
   display: flex;
   align-items: center;

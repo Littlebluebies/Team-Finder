@@ -4,6 +4,7 @@ import { createPost, fetchPost, updatePost } from '../api/posts'
 import { CATEGORIES } from '../api/categories'
 import { ApiError, getFieldErrors } from '../api/client'
 import { getSkills } from '../api/skills'
+import SkillPicker from '../components/SkillPicker'
 
 const initialForm = {
   title: '', description: '', category: 'course', slots: '1', deadline: '',
@@ -190,18 +191,7 @@ export default function CreatePostPage() {
           >
             <legend>ทักษะที่ต้องการ</legend>
             {loadingSkills ? <p>กำลังโหลดทักษะ…</p> : (
-              <div className="skill-grid">
-                {skills.map((skill) => (
-                  <label className="skill-option" key={skill.id}>
-                    <input
-                      type="checkbox"
-                      checked={selectedSkills.includes(skill.id)}
-                      onChange={() => toggleSkill(skill.id)}
-                    />
-                    <span>{skill.name}</span>
-                  </label>
-                ))}
-              </div>
+              <SkillPicker skills={skills} selected={selectedSkills} onToggle={toggleSkill} />
             )}
             {fieldErrors.skill_ids && <small id="skill-ids-error" className="field-error" role="alert">{fieldErrors.skill_ids}</small>}
           </fieldset>

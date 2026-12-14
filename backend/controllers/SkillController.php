@@ -23,7 +23,7 @@ class SkillController extends Controller
     public function actionIndex()
     {
         return array_map(static function ($skill) {
-            return ['id' => (int)$skill->id, 'name' => $skill->name];
-        }, Skill::find()->orderBy(['id' => SORT_ASC])->all());
+            return ['id' => (int)$skill->id, 'name' => $skill->name, 'group' => $skill->group_name];
+        }, Skill::find()->orderBy(['sort_order' => SORT_ASC, 'id' => SORT_ASC])->all());
     }
 }
