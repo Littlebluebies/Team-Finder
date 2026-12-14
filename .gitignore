@@ -17,3 +17,6 @@ frontend/dist/
 .DS_Store
 Thumbs.db
 .superpowers/
+
+# Database dumps hold real users' emails and LINE IDs
+backups/
