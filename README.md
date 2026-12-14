@@ -25,7 +25,7 @@
 ### ดูวิดีโอ 30 วินาที
 
 <div align="center">
-  <!-- ลากไฟล์ team-finder-promo.mp4 ลงในช่องแก้ไข README บน GitHub แล้วนำลิงก์ user-attachments ที่ได้มาใส่ใน src -->
+https://github.com/user-attachments/assets/d4f307c4-83d0-4f72-9b34-b9ae13a9262e
   <video src="VIDEO_URL" width="320" controls></video>
 </div>
 
