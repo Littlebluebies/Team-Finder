@@ -298,7 +298,7 @@ Day 5 รัน browser flow จริงครบวงจรบน Chromium �
 
 - Token เก็บใน `localStorage`; รู้ว่าหมดอายุเมื่อมี request ที่ใช้ token
 - อ่าน feed/detail ต้องล็อกอิน ยังไม่มี public read
-- ไม่มี backup ฐานข้อมูลอัตโนมัติ (Railway volume backup ต้องใช้ plan Pro) — สำรองด้วยมือด้วย `scripts/backup-db.ps1`; ลบ service/volume = ข้อมูลหาย
+- ไม่มี backup ฐานข้อมูลอัตโนมัติ (Railway volume backup ต้องใช้ plan Pro) — สำรองด้วยมือด้วย `php scripts/backup-db.php`; ลบ service/volume = ข้อมูลหาย
 - โดเมน `*.up.railway.app` ถูก Chrome Safe Browsing เตือน "Dangerous" บางครั้ง; แก้ได้ด้วยโดเมนของตัวเอง
 - ลบโพสต์: ใบสมัครที่ค้างได้แจ้งเตือนทางอีเมล/LINE ก่อน แต่การแจ้งเตือนในแอปหายไปพร้อมโพสต์ และลิงก์ในแจ้งเตือนเดิมจะเปิดไม่เจอ
 - Rate limit ใช้ file cache — ใช้ได้กับ container เดียวเท่านั้น
@@ -308,7 +308,7 @@ Day 5 รัน browser flow จริงครบวงจรบน Chromium �
 ## งานถัดไป
 
 1. ทดสอบกับผู้ใช้จริง 3–5 คน เก็บปัญหา UI/UX แล้วแก้รอบถัดไป
-2. Backup อัตโนมัติ (ฟรี: GitHub Actions รัน `mysqldump` รายวันแบบเข้ารหัส) ก่อนเปิดให้คนจำนวนมากใช้ — ตอนนี้มี `scripts/backup-db.ps1` สำหรับสำรองด้วยมือ
+2. Backup อัตโนมัติ (ฟรี: GitHub Actions รัน `mysqldump` รายวันแบบเข้ารหัส) ก่อนเปิดให้คนจำนวนมากใช้ — ตอนนี้มี `php scripts/backup-db.php` สำหรับสำรองด้วยมือ
 3. พิจารณาโดเมนของตัวเอง
 
 ## สถานะ Git
