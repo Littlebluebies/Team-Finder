@@ -171,7 +171,8 @@ input, textarea { caret-color: var(--ink); }
   max-width: 180px;
   overflow: hidden;
   color: var(--muted);
-  font: 500 11px/1 var(--mono);
+  /* Line height above 1: overflow:hidden would clip Thai upper vowels and tone marks. */
+  font: 500 11px/1.6 var(--mono);
   letter-spacing: 0.02em;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -720,6 +721,8 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
     scrollbar-width: none;
   }
   .topbar-nav::-webkit-scrollbar { display: none; }
+  /* Scroll the row sideways instead of breaking "การแจ้งเตือน" over three lines. */
+  .topbar-nav a { flex: none; white-space: nowrap; }
   .topbar-actions { margin-left: auto; }
   .page-shell {
     width: 100%;
