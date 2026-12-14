@@ -234,6 +234,18 @@ export default function PostDetailPage() {
                           </button>
                         </div>
                       )}
+                      {application.status === 'rejected' && post.accepted_count < post.slots && (
+                        <div className="comment-actions">
+                          <button
+                            className="rail-action"
+                            type="button"
+                            disabled={acting}
+                            onClick={() => handleUpdate(application.id, 'accepted')}
+                          >
+                            เปลี่ยนใจ ตอบรับคนนี้
+                          </button>
+                        </div>
+                      )}
                     </li>
                   ))}
                 </ul>

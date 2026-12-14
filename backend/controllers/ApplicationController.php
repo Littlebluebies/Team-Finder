@@ -113,7 +113,10 @@ class ApplicationController extends Controller
             // Lock the post row so two accepts for the same post run one after the other.
             $post = Post::findForUpdate($application->post_id);
             $application->refresh();
-            if ($application->status !== 'pending') {
+            // The owner may change their mind about a rejection, but an acceptance is final:
+            // both sides have already seen each other's LINE ID.
+            $reconsider = $application->status === 'rejected' && $status === 'accepted';
+            if ($application->status !== 'pending' && !$reconsider) {
                 throw new ConflictHttpException('Application has already been processed.');
             }
 

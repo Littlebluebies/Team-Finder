@@ -116,6 +116,26 @@ try {
     [$status] = request('DELETE', $baseUrl . "/posts/{$loosePost}", null, $ownerToken);
     check($status === 404, 'Deleting twice did not return 404');
 
+    // A rejection can be reversed while there is room; an acceptance cannot.
+    $againPost = makePost($baseUrl, $ownerToken, ['slots' => 1]);
+    $aliceAgain = apply($baseUrl, $againPost, $aliceToken);
+    $bobAgain = apply($baseUrl, $againPost, $bobToken);
+    [$status] = request('PATCH', $baseUrl . "/applications/{$aliceAgain}", ['status' => 'rejected'], $ownerToken);
+    check($status === 200, 'Reject did not return 200');
+    [$status] = request('PATCH', $baseUrl . "/applications/{$aliceAgain}", ['status' => 'rejected'], $ownerToken);
+    check($status === 409, 'Rejecting twice did not return 409');
+    [$status, $flipped] = request('PATCH', $baseUrl . "/applications/{$aliceAgain}", ['status' => 'accepted'], $ownerToken);
+    check($status === 200 && $flipped['status'] === 'accepted', 'Accepting a rejected application did not return 200');
+    check(isset($flipped['applicant']['line_id']), 'Reconsidered acceptance did not reveal line_id');
+    [$status] = request('PATCH', $baseUrl . "/applications/{$aliceAgain}", ['status' => 'rejected'], $ownerToken);
+    check($status === 409, 'Rejecting an accepted application did not return 409');
+    // The one slot is now taken, so bob was auto-rejected and cannot be taken back in.
+    [$status] = request('PATCH', $baseUrl . "/applications/{$bobAgain}", ['status' => 'accepted'], $ownerToken);
+    check($status === 409, 'Accepting a rejected application on a full post did not return 409');
+    // Rejected applicants still cannot apply again.
+    [$status] = request('POST', $baseUrl . "/posts/{$againPost}/applications", ['message' => 'ขออีกรอบ'], $bobToken);
+    check($status === 409 || $status === 422, 'Rejected applicant could apply again');
+
     echo "Post manage smoke test passed\n";
 } finally {
     if ($postIds !== []) {
